@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feature Visualization en Pl@ntNet</title>
+<!-- Presentacion del proyecto (unos 5 minutos). Abrir en el navegador:
+     flechas o espacio para avanzar paso a paso, N para las notas del orador,
+     F para pantalla completa. Las tipografias se cargan de Google Fonts. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Code+Pro:wght@400;600&display=swap">
+<style>
+/* Paleta y tipos de la propia aplicacion, para que las capturas encajen. */
+:root {
+  --tinta: #1b1c19;
+  --suave: #5f605a;
+  --claro: #fbfbf9;
+  --claro2: #f1f1ec;
+  --linea: #dddcd3;
+  --oscuro: #141513;
+  --oscuro2: #232521;
+  --texto-osc: #edefe9;
+  --suave-osc: #b9beb3;
+  --verde: #0f6f5c;
+  --verde-claro: #3ebd9d;
+  --naranja: #e8762c;
+}
+
+body { font-family: 'Source Sans 3', Arial, sans-serif; color: var(--tinta); }
+
+section {
+  padding: 128px;
+  box-sizing: border-box;
+  background: var(--claro);
+  color: var(--tinta);
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+}
+section.oscura { background: var(--oscuro); color: var(--texto-osc); }
+section.gris { background: var(--claro2); }
+
+.titulo { margin: 0; font-size: 64px; font-weight: 700; line-height: 1.1; letter-spacing: -0.01em; }
+.etiqueta { margin: 0; font-family: 'Source Code Pro', 'Courier New', monospace; font-size: 24px; font-weight: 600; color: var(--verde); letter-spacing: 0.04em; }
+.oscura .etiqueta { color: var(--verde-claro); }
+.cabecera { display: flex; flex-direction: column; gap: 12px; }
+
+.mono { font-family: 'Source Code Pro', 'Courier New', monospace; }
+.nota { margin: 0; font-size: 24px; color: var(--suave); line-height: 1.35; }
+.oscura .nota { color: var(--suave-osc); }
+
+/* ---------- movimiento ---------- */
+/* Entrada escalonada al llegar a cada diapositiva. */
+@keyframes entra { from { opacity: 0; transform: translateY(18px); } }
+.entra { animation: entra 600ms cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--i, 0) * 110ms); }
+
+/* El paso hacia delante por la red: las flechas laten una detras de otra. */
+@keyframes pulso { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
+.pulso-a { animation: pulso 2400ms ease-in-out 1200ms infinite; }
+.pulso-b { animation: pulso 2400ms ease-in-out 1800ms infinite; }
+@keyframes brillo { 0%, 100% { box-shadow: 0 0 0 0 rgba(15,111,92,0); } 50% { box-shadow: 0 0 32px 6px rgba(15,111,92,.32); } }
+.brillo { animation: brillo 2400ms ease-in-out 2400ms infinite; }
+
+/* Pasos que avanzan con las flechas del teclado: cada elemento sube y aparece en su turno. */
+.fragment { opacity: 0; transform: translateY(16px); transition: opacity 500ms ease, transform 500ms cubic-bezier(.2,.7,.2,1); }
+.fragment.visible { opacity: 1; transform: none; }
+.evol.chica { width: 150px; height: 150px; }
+.evol.chica img { width: 150px; height: 150px; }
+
+/* La imagen del esquema evoluciona en bucle: paso 1, 16, 64 y 256. */
+.evol { position: relative; width: 220px; height: 220px; flex: none; }
+.evol img { position: absolute; left: 0; top: 0; width: 220px; height: 220px; object-fit: cover; border-radius: 6px; }
+.evol .chip { position: absolute; left: 10px; bottom: 10px; width: 150px; white-space: nowrap; margin: 0; padding: 2px 10px; border-radius: 4px; background: rgba(20,21,19,.78); color: var(--texto-osc); font-family: 'Source Code Pro', 'Courier New', monospace; font-size: 24px; }
+@keyframes ver1 { 0%, 20% { opacity: 1; } 26%, 90% { opacity: 0; } 96%, 100% { opacity: 1; } }
+@keyframes ver16 { 0%, 20% { opacity: 0; } 26%, 45% { opacity: 1; } 51%, 100% { opacity: 0; } }
+@keyframes ver16img { 0%, 20% { opacity: 0; } 26%, 90% { opacity: 1; } 96%, 100% { opacity: 0; } }
+@keyframes ver64 { 0%, 45% { opacity: 0; } 51%, 70% { opacity: 1; } 76%, 100% { opacity: 0; } }
+@keyframes ver64img { 0%, 45% { opacity: 0; } 51%, 90% { opacity: 1; } 96%, 100% { opacity: 0; } }
+@keyframes ver256 { 0%, 70% { opacity: 0; } 76%, 90% { opacity: 1; } 96%, 100% { opacity: 0; } }
+.evol .i16 { opacity: 0; animation: ver16img 6000ms linear 1000ms infinite; }
+.evol .i64 { opacity: 0; animation: ver64img 6000ms linear 1000ms infinite; }
+.evol .i256 { opacity: 0; animation: ver256 6000ms linear 1000ms infinite; }
+.evol .c1 { animation: ver1 6000ms linear 1000ms infinite; }
+.evol .c16 { opacity: 0; animation: ver16 6000ms linear 1000ms infinite; }
+.evol .c64 { opacity: 0; animation: ver64 6000ms linear 1000ms infinite; }
+.evol .c256 { opacity: 0; animation: ver256 6000ms linear 1000ms infinite; }
+
+/* La imagen de la cadena de Fourier se forma una vez al llegar, desde el ruido. */
+.surge { position: relative; width: 150px; height: 150px; flex: none; }
+.surge img { position: absolute; left: 0; top: 0; width: 150px; height: 150px; object-fit: cover; border-radius: 6px; }
+@keyframes surge16 { 0%, 5% { opacity: 0; } 22%, 100% { opacity: 1; } }
+@keyframes surge64 { 0%, 38% { opacity: 0; } 55%, 100% { opacity: 1; } }
+@keyframes surge256 { 0%, 72% { opacity: 0; } 100% { opacity: 1; } }
+.surge .s16 { animation: surge16 3000ms linear 1700ms both; }
+.surge .s64 { animation: surge64 3000ms linear 1700ms both; }
+.surge .s256 { animation: surge256 3000ms linear 1700ms both; }
+
+/* Cifras que cuentan hacia arriba. */
+@property --n { syntax: '<integer>'; inherits: false; initial-value: 0 }
+@keyframes count { from { --n: 0 } }
+.n { animation: count 1.2s ease-out both }
+
+/* Las diapositivas de la aplicacion avanzan con clics: cada punto y su zona. */
+.punto.fragment { opacity: .3; transform: none; transition: opacity 400ms ease; }
+.punto.fragment.visible { opacity: 1; }
+.foco { position: absolute; box-sizing: border-box; border: 4px solid var(--naranja); border-radius: 8px; box-shadow: 0 0 0 6px rgba(232,118,44,.22); }
+.foco.fragment { opacity: 0; transform: none; transition: opacity 400ms ease; }
+.foco.fragment.visible { opacity: 0; }
+.foco.fragment.current-fragment { opacity: 1; }
+
+/* ---------- portada ---------- */
+.portada { flex-direction: row; align-items: center; gap: 64px; }
+.portada .texto { width: 760px; display: flex; flex-direction: column; gap: 32px; }
+.portada h1 { margin: 0; font-size: 88px; font-weight: 700; line-height: 1.05; letter-spacing: -0.015em; color: var(--texto-osc); }
+.portada .sub { margin: 0; font-size: 32px; line-height: 1.35; color: var(--suave-osc); }
+.portada .autores { margin: 0; font-size: 28px; color: var(--texto-osc); }
+.par { display: flex; align-items: center; gap: 24px; }
+.par .img { display: flex; flex-direction: column; gap: 14px; }
+.par img { width: 360px; height: 360px; object-fit: cover; border-radius: 6px; }
+.par .pie { margin: 0; font-size: 24px; color: var(--suave-osc); }
+.par .pie b { color: var(--texto-osc); }
+
+/* ---------- la idea ---------- */
+.flujo { display: flex; align-items: center; gap: 28px; }
+.caja-red { background: var(--oscuro); border-radius: 10px; padding: 28px 36px; display: flex; flex-direction: column; gap: 18px; width: 520px; box-sizing: border-box; }
+.caja-red .nombre { margin: 0; font-size: 32px; font-weight: 700; color: var(--texto-osc); }
+.caja-red .candado { margin: 0; font-size: 24px; color: var(--suave-osc); }
+.etapas { display: flex; align-items: flex-end; gap: 14px; height: 96px; }
+.etapas .e1 { width: 70px; height: 96px; background: #7a2a6b; border-radius: 3px; }
+.etapas .e2 { width: 58px; height: 80px; background: #b13f5a; border-radius: 3px; }
+.etapas .e3 { width: 46px; height: 64px; background: #e0613a; border-radius: 3px; }
+.etapas .e4 { width: 36px; height: 48px; background: #f6a32a; border-radius: 3px; box-shadow: 0 0 18px rgba(62,189,157,.55); }
+.etapas .fc { width: 14px; height: 96px; background: #5f605a; border-radius: 3px; }
+.caja-meta { border: 2px solid var(--verde); border-radius: 10px; padding: 26px 30px; display: flex; flex-direction: column; gap: 10px; width: 330px; box-sizing: border-box; }
+.caja-meta .grande { margin: 0; font-size: 44px; font-weight: 700; color: var(--verde); }
+.caja-meta .nota { color: var(--tinta); }
+.flecha { width: 64px; height: 32px; background: var(--verde); }
+.vuelta { display: flex; align-items: center; gap: 20px; width: 1310px; }
+.vuelta .texto-vuelta { margin: 0; font-size: 28px; font-weight: 600; color: var(--verde); }
+.tira { display: flex; gap: 24px; align-items: flex-start; }
+.tira .paso { display: flex; flex-direction: column; gap: 10px; }
+.tira img { width: 190px; height: 190px; object-fit: cover; border-radius: 4px; }
+.tira .nota { color: var(--suave); }
+.tira-texto { display: flex; flex-direction: column; justify-content: center; gap: 12px; width: 520px; height: 190px; }
+.tira-texto .lema { margin: 0; font-size: 32px; font-weight: 600; line-height: 1.3; }
+
+/* ---------- objetivos ---------- */
+.tarjetas { display: flex; gap: 36px; }
+.tarjeta { position: relative; width: 280px; display: flex; flex-direction: column; gap: 12px; }
+.tarjeta img { width: 280px; height: 280px; object-fit: cover; border-radius: 6px; }
+.tarjeta .insignia { position: absolute; left: 168px; top: 168px; width: 104px; height: 104px; }
+.tarjeta h3 { margin: 8px 0 0; font-size: 32px; font-weight: 700; line-height: 1.15; }
+.tarjeta .formula { margin: 0; font-family: 'Source Code Pro', 'Courier New', monospace; font-size: 24px; font-weight: 600; color: var(--verde); }
+.tarjeta .nota { color: var(--suave); }
+
+/* ---------- regularizacion ---------- */
+.comparativa { display: flex; gap: 72px; align-items: flex-start; }
+.trio { display: flex; gap: 28px; }
+.trio .img { display: flex; flex-direction: column; gap: 12px; width: 300px; }
+.trio img { width: 300px; height: 300px; object-fit: cover; border-radius: 6px; }
+.trio .img.bien img { box-shadow: 0 0 0 4px var(--verde-claro); }
+.trio h3 { margin: 6px 0 0; font-size: 28px; font-weight: 700; color: var(--texto-osc); }
+.trio .valor { margin: 0; font-family: 'Source Code Pro', 'Courier New', monospace; font-size: 24px; color: var(--suave-osc); }
+.cifras { display: flex; flex-direction: column; gap: 28px; width: 520px; }
+.cifra { display: flex; flex-direction: column; gap: 4px; }
+.cifra .num { margin: 0; font-size: 96px; font-weight: 700; line-height: 1; color: var(--naranja); }
+.cifra .nota { color: var(--texto-osc); }
+.conclusion { margin: 0; font-size: 32px; font-weight: 600; line-height: 1.3; color: var(--verde-claro); }
+
+/* ---------- transformaciones ---------- */
+.fila-t { display: flex; flex-direction: column; gap: 20px; }
+.sub-t { margin: 0; font-size: 32px; font-weight: 700; line-height: 1.2; }
+.pipeline { display: flex; align-items: center; gap: 12px; }
+.pipeline.arriba { align-items: flex-start; }
+.pipeline.arriba .fl { margin-top: 82px; }
+.paso-t { width: 180px; display: flex; flex-direction: column; gap: 4px; align-self: flex-start; }
+.paso-t .nombre-t { margin: 0; font-size: 24px; font-weight: 700; }
+.paso-t .nota { color: var(--suave); }
+.flecha-t { width: 32px; height: 16px; background: var(--verde); }
+.bloque-f { width: 220px; box-sizing: border-box; border: 2px solid var(--linea); border-radius: 8px; padding: 16px 20px; display: flex; flex-direction: column; gap: 6px; background: var(--claro); }
+.bloque-f .simbolo { margin: 0; font-family: 'Source Code Pro', 'Courier New', monospace; font-size: 40px; font-weight: 600; line-height: 1.1; color: var(--verde); }
+.bloque-f .nota { color: var(--tinta); }
+
+/* ---------- la aplicacion ---------- */
+.app { display: flex; gap: 64px; align-items: flex-start; }
+.capturas { display: flex; flex-direction: column; gap: 24px; }
+.capturas img { border-radius: 8px; object-fit: contain; box-shadow: 0 2px 0 var(--linea), 0 12px 40px rgba(27,28,25,.14); }
+.puntos { display: flex; flex-direction: column; gap: 36px; flex: 1; }
+.punto { display: flex; gap: 20px; align-items: flex-start; }
+.punto .n-punto { margin: 0; width: 48px; height: 48px; border-radius: 24px; background: var(--verde); color: var(--claro); font-size: 26px; font-weight: 700; text-align: center; line-height: 48px; flex: none; }
+.punto .cuerpo { display: flex; flex-direction: column; gap: 4px; }
+.punto h3 { margin: 0; font-size: 32px; font-weight: 700; line-height: 1.15; }
+.punto .nota { color: var(--suave); }
+
+
+/* ---- visor: lo que en Claude ponia el tipo de presentacion ---- */
+html, body { margin: 0; height: 100%; background: #0b0c0a; overflow: hidden; }
+* { margin: 0; }
+.lienzo { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: 0 0; }
+.lienzo > section { position: absolute; inset: 0; width: 1920px; height: 1080px; overflow: hidden; display: none; isolation: isolate; }
+.lienzo > section.activa { display: flex; animation: cambio 450ms ease both; }
+@keyframes cambio { from { opacity: 0; } }
+aside { display: none !important; }
+x-shape { display: block; }
+x-shape[kind="arrow-right"] { clip-path: polygon(0 30%, 60% 30%, 60% 0, 100% 50%, 60% 100%, 60% 70%, 0 70%); }
+x-shape[kind="arrow-left"] { clip-path: polygon(100% 30%, 40% 30%, 40% 0, 0 50%, 40% 100%, 40% 70%, 100% 70%); }
+.notas { position: fixed; left: 0; right: 0; bottom: 0; max-height: 38vh; overflow: auto; padding: 16px 24px; background: rgba(11,12,10,.94); color: #edefe9; font: 18px/1.45 'Source Sans 3', Arial, sans-serif; display: none; }
+.notas.abiertas { display: block; }
+.contador { position: fixed; right: 16px; bottom: 12px; color: #7c8277; font: 14px 'Source Code Pro', monospace; }
+.ayuda { position: fixed; left: 16px; bottom: 12px; color: #5f605a; font: 14px 'Source Sans 3', Arial, sans-serif; }
+
+</style>
+</head>
+<body>
+<div class="lienzo">
+<section id="portada" class="oscura portada" data-transition="fade">
+<div class="texto">
+<p class="etiqueta entra" style="--i:0">FEATURE VISUALIZATION · PL@NTNET-300K</p>
+<h1 class="entra" style="--i:1">¿Qué ve una red que reconoce plantas?</h1>
+<p class="sub entra" style="--i:2">Replicamos Olah, Mordvintsev y Schubert (2017) sobre redes ResNet preentrenadas en 1081 especies, y lo reunimos en una aplicación.</p>
+<p class="autores entra" style="--i:3">David Fernández · Javier Santamaría</p>
+</div>
+<div class="par">
+<div class="img fragment" data-fragment-index="1">
+<img src="img/foto.png" alt="Foto de prueba: Lactuca serriola">
+<p class="pie"><b>La foto</b> · Lactuca serriola, 60,6 %</p>
+</div>
+<div class="fragment" data-fragment-index="2"><x-shape kind="arrow-right" class="flecha" style="background:#3ebd9d"></x-shape></div>
+<div class="img fragment" data-fragment-index="2">
+<img src="img/patron.png" alt="Imagen optimizada desde ruido para el canal 362 de layer4">
+<p class="pie"><b>Lo que busca el canal 362</b> de layer4</p>
+</div>
+</div>
+<aside>[Al llegar: título.] Una red que identifica plantas acierta, pero no explica por qué. Nuestro proyecto responde a eso: replicamos el artículo Feature Visualization de Olah, Mordvintsev y Schubert sobre redes ResNet entrenadas en Pl@ntNet-300K, 1081 especies. [Flecha: la foto.] Esta foto la red la clasifica como Lactuca serriola. [Flecha: el patrón.] Y esto es lo que busca una de sus neuronas más activas para esa foto: no es una foto, la hemos construido desde ruido. En cinco minutos: cómo se construye, qué se le puede pedir, cómo se regulariza y la aplicación que lo reúne todo.</aside>
+</section>
+<section id="idea" data-transition="fade">
+<div class="cabecera">
+<p class="etiqueta entra" style="--i:0">EL MÉTODO</p>
+<h2 class="titulo entra" style="--i:1">Se optimiza la imagen, no la red</h2>
+</div>
+<div class="flujo">
+<div class="fragment" data-fragment-index="1">
+<div class="evol">
+<img src="img/paso_001.png" alt="La imagen en el paso 1: ruido gris">
+<img class="i16" src="img/paso_016.png" alt="La imagen en el paso 16">
+<img class="i64" src="img/paso_064.png" alt="La imagen en el paso 64">
+<img class="i256" src="img/paso_256.png" alt="La imagen en el paso 256">
+<p class="chip c1">paso 1</p>
+<p class="chip c16">paso 16</p>
+<p class="chip c64">paso 64</p>
+<p class="chip c256">paso 256</p>
+</div>
+</div>
+<div class="fragment" data-fragment-index="1"><div class="pulso-a"><x-shape kind="arrow-right" class="flecha"></x-shape></div></div>
+<div class="caja-red fragment" data-fragment-index="1">
+<p class="nombre">ResNet preentrenada</p>
+<div class="etapas"><div class="e1"></div><div class="e2"></div><div class="e3"></div><div class="e4"></div><div class="fc"></div></div>
+<p class="candado">Pesos congelados: no se entrena nada</p>
+</div>
+<div class="fragment" data-fragment-index="2"><div class="pulso-b"><x-shape kind="arrow-right" class="flecha"></x-shape></div></div>
+<div class="caja-meta brillo fragment" data-fragment-index="2">
+<p class="grande">Maximizar</p>
+<p class="nota">la activación de una unidad elegida</p>
+</div>
+</div>
+<div class="vuelta fragment" data-fragment-index="3">
+<x-shape kind="arrow-left" style="width:56px;height:28px;background:#0f6f5c"></x-shape>
+<svg width="400" height="12" viewBox="0 0 400 12" aria-label="Línea discontinua que corre hacia la imagen: el gradiente vuelve a los píxeles"><line x1="0" y1="6" x2="400" y2="6" stroke="#0f6f5c" stroke-width="4" stroke-dasharray="20 16" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" values="0;36" dur="0.9s" begin="0s" repeatCount="indefinite"/></line></svg>
+<p class="texto-vuelta">El gradiente vuelve a los píxeles · 256 veces</p>
+</div>
+<div class="tira fragment" data-fragment-index="4">
+<div class="paso"><img src="img/paso_001.png" alt="Paso 1"><p class="nota mono">paso 1</p></div>
+<div class="paso"><img src="img/paso_016.png" alt="Paso 16"><p class="nota mono">paso 16</p></div>
+<div class="paso"><img src="img/paso_064.png" alt="Paso 64"><p class="nota mono">paso 64</p></div>
+<div class="paso"><img src="img/paso_256.png" alt="Paso 256"><p class="nota mono">paso 256</p></div>
+<div class="tira-texto">
+<p class="lema">De ruido a patrón: la imagen acaba enseñando lo que esa unidad detecta.</p>
+<p class="nota">Canal 40 de layer2, ResNet-18</p>
+</div>
+</div>
+<aside>[Al llegar: título.] La idea es darle la vuelta al entrenamiento. Normalmente se fija la imagen y se ajustan los pesos; aquí es al revés. [Flecha: imagen y red.] Se parte de una imagen de ruido y se pasa por la red, con los pesos congelados: los de los autores de Pl@ntNet, no entrenamos nada. [Flecha: Maximizar.] Se mide cuánto se activa la unidad que nos interesa. [Flecha: el gradiente.] Y el gradiente de esa activación vuelve hasta los píxeles y los cambia, 256 veces. [Flecha: la tira.] Así el ruido se convierte en el patrón que detecta la unidad: aquí, el canal 40 de layer2 en los pasos 1, 16, 64 y 256.</aside>
+</section>
+<section id="objetivos" class="gris" data-transition="fade">
+<div class="cabecera">
+<p class="etiqueta entra" style="--i:0">QUÉ SE OPTIMIZA</p>
+<h2 class="titulo entra" style="--i:1">Cada objetivo hace una pregunta distinta</h2>
+</div>
+<div class="tarjetas">
+<div class="tarjeta fragment" data-fragment-index="1">
+<img src="img/neurona.png" alt="Objetivo neurona: canal 181 de layer3 en una sola posición">
+<svg class="insignia" width="104" height="104" viewBox="0 0 104 104" aria-label="Esquema del tensor de activaciones: se maximiza una sola celda del canal"><rect width="104" height="104" rx="10" fill="#141513" opacity="0.86"/><rect x="40" y="18" width="44" height="44" fill="#2a2c28" stroke="#7c8277" stroke-width="1.5"/><rect x="30" y="28" width="44" height="44" fill="#2a2c28" stroke="#7c8277" stroke-width="1.5"/><rect x="20" y="38" width="44" height="44" fill="#2a2c28" stroke="#7c8277" stroke-width="1.5"/><rect x="42" y="49" width="11" height="11" fill="#3ebd9d" opacity="1"><animate attributeName="opacity" values="1;0.3;1" dur="1.8s" begin="0s" repeatCount="indefinite"/></rect><path d="M31 38V82M42 38V82M53 38V82M20 49H64M20 60H64M20 71H64" stroke="#7c8277" stroke-width="1"/></svg>
+<h3>Neurona</h3>
+<p class="formula">capa[x, y, z]</p>
+<p class="nota">Una sola posición: solo ve su campo receptivo</p>
+</div>
+<div class="tarjeta fragment" data-fragment-index="2">
+<img src="img/canal.png" alt="Objetivo canal: canal 181 de layer3 entero">
+<svg class="insignia" width="104" height="104" viewBox="0 0 104 104" aria-label="Esquema del tensor de activaciones: se maximiza un canal entero"><rect width="104" height="104" rx="10" fill="#141513" opacity="0.86"/><rect x="40" y="18" width="44" height="44" fill="#2a2c28" stroke="#7c8277" stroke-width="1.5"/><rect x="30" y="28" width="44" height="44" fill="#2a2c28" stroke="#7c8277" stroke-width="1.5"/><rect x="20" y="38" width="44" height="44" fill="#2a2c28" stroke="#7c8277" stroke-width="1.5"/><rect x="20" y="38" width="44" height="44" fill="#3ebd9d" opacity="1"><animate attributeName="opacity" values="1;0.3;1" dur="1.8s" begin="0s" repeatCount="indefinite"/></rect><path d="M31 38V82M42 38V82M53 38V82M20 49H64M20 60H64M20 71H64" stroke="#2a2c28" stroke-width="1"/></svg>
+<h3>Canal</h3>
+<p class="formula">capa[:, :, z]</p>
+<p class="nota">Media del canal entero: el patrón se repite</p>
+</div>
+<div class="tarjeta fragment" data-fragment-index="3">
+<img src="img/capa.png" alt="Objetivo capa, DeepDream de layer3">
+<svg class="insignia" width="104" height="104" viewBox="0 0 104 104" aria-label="Esquema del tensor de activaciones: se maximiza toda la capa, todos los canales"><rect width="104" height="104" rx="10" fill="#141513" opacity="0.86"/><g opacity="1"><animate attributeName="opacity" values="1;0.3;1" dur="1.8s" begin="0s" repeatCount="indefinite"/><rect x="40" y="18" width="44" height="44" fill="#3ebd9d" stroke="#141513" stroke-width="2"/><rect x="30" y="28" width="44" height="44" fill="#3ebd9d" stroke="#141513" stroke-width="2"/><rect x="20" y="38" width="44" height="44" fill="#3ebd9d" stroke="#141513" stroke-width="2"/></g><path d="M31 38V82M42 38V82M53 38V82M20 49H64M20 60H64M20 71H64" stroke="#2a2c28" stroke-width="1"/></svg>
+<h3>Capa · DeepDream</h3>
+<p class="formula">capa²</p>
+<p class="nota">Toda la capa a la vez: amplifica lo que ya ve</p>
+</div>
+<div class="tarjeta fragment" data-fragment-index="4">
+<img src="img/clase.png" alt="Objetivo clase: logit de Lactuca serriola">
+<svg class="insignia" width="104" height="104" viewBox="0 0 104 104" aria-label="Esquema de la salida de la red: se maximiza el logit de una sola especie"><rect width="104" height="104" rx="10" fill="#141513" opacity="0.86"/><rect x="42" y="14" width="20" height="9" fill="#2a2c28" stroke="#7c8277"/><rect x="42" y="24" width="20" height="9" fill="#2a2c28" stroke="#7c8277"/><rect x="42" y="34" width="20" height="9" fill="#2a2c28" stroke="#7c8277"/><rect x="42" y="44" width="20" height="9" fill="#2a2c28" stroke="#7c8277"/><rect x="42" y="54" width="20" height="9" fill="#2a2c28" stroke="#7c8277"/><rect x="42" y="64" width="20" height="9" fill="#2a2c28" stroke="#7c8277"/><rect x="42" y="74" width="20" height="9" fill="#2a2c28" stroke="#7c8277"/><rect x="42" y="84" width="20" height="6" fill="#2a2c28" stroke="#7c8277"/><rect x="42" y="44" width="20" height="9" fill="#3ebd9d" opacity="1"><animate attributeName="opacity" values="1;0.3;1" dur="1.8s" begin="0s" repeatCount="indefinite"/></rect></svg>
+<h3>Clase</h3>
+<p class="formula">logit[k]</p>
+<p class="nota">Lactuca serriola, sin mirar ninguna foto</p>
+</div>
+<div class="tarjeta fragment" data-fragment-index="5">
+<img src="img/suma.png" alt="Objetivo suma de los canales 181 y 23 de layer3">
+<svg class="insignia" width="104" height="104" viewBox="0 0 104 104" aria-label="Esquema del tensor de activaciones: se maximizan dos canales a la vez"><rect width="104" height="104" rx="10" fill="#141513" opacity="0.86"/><rect x="40" y="18" width="44" height="44" fill="#3ebd9d" stroke="#141513" stroke-width="2" opacity="1"><animate attributeName="opacity" values="1;0.3;1" dur="1.8s" begin="0s" repeatCount="indefinite"/></rect><rect x="30" y="28" width="44" height="44" fill="#2a2c28" stroke="#7c8277" stroke-width="1.5"/><rect x="20" y="38" width="44" height="44" fill="#3ebd9d" stroke="#141513" stroke-width="2" opacity="1"><animate attributeName="opacity" values="1;0.3;1" dur="1.8s" begin="0s" repeatCount="indefinite"/></rect><path d="M31 38V82M42 38V82M53 38V82M20 49H64M20 60H64M20 71H64" stroke="#2a2c28" stroke-width="1"/></svg>
+<h3>Varios canales</h3>
+<p class="formula">canal a + canal b</p>
+<p class="nota">Cómo se combinan dos detectores</p>
+</div>
+</div>
+<p class="nota fragment" data-fragment-index="5">Las cuatro primeras sobre el canal 181 de layer3 (ResNet-18); la última, canales 181 y 23. En verde, la parte de la red que se maximiza.</p>
+<aside>[Al llegar: título.] Lo que se maximiza decide la pregunta. El cuadro de cada imagen marca en verde qué parte de la red entra en el objetivo. [Flecha: neurona.] Con una neurona, una sola posición del mapa, el patrón aparece una vez y solo donde llega su campo receptivo. [Flecha: canal.] Con el canal entero, el patrón se repite por toda la imagen. [Flecha: capa.] Con la capa entera, el DeepDream, la imagen amplifica todo lo que esa profundidad de la red ya ve. [Flecha: clase.] Con una clase, el logit de Lactuca serriola, la red dibuja lo que para ella es esa especie sin haber visto ninguna foto. [Flecha: varios canales.] Y sumando canales se ve cómo se combinan dos detectores.</aside>
+</section>
+<section id="regularizacion" class="oscura" data-transition="fade">
+<div class="cabecera">
+<p class="etiqueta entra" style="--i:0">POR QUÉ HAY QUE REGULARIZAR</p>
+<h2 class="titulo entra" style="--i:1">Sin regularizar, la imagen engaña a la red</h2>
+</div>
+<div class="comparativa">
+<div class="trio">
+<div class="img fragment" data-fragment-index="1">
+<img src="img/sin_robustez.png" alt="Canal 181 de layer3 optimizado sin robustez a transformaciones">
+<h3>Sin robustez</h3>
+<p class="valor">activación +7,15</p>
+</div>
+<div class="img fragment" data-fragment-index="1">
+<img src="img/sin_fourier.png" alt="Canal 181 de layer3 optimizado sin el espacio de Fourier">
+<h3>Sin Fourier</h3>
+<p class="valor">activación +4,57</p>
+</div>
+<div class="img bien fragment" data-fragment-index="2">
+<img src="img/canal.png" alt="Canal 181 de layer3 optimizado con toda la regularización">
+<h3>Con todo</h3>
+<p class="valor">activación +4,93</p>
+</div>
+</div>
+<div class="cifras">
+<div class="cifra"><p class="num n fragment" data-fragment-index="3">+45 %</p><p class="nota fragment" data-fragment-index="3">de activación al quitar la robustez</p></div>
+<div class="cifra"><p class="num n fragment" data-fragment-index="3">+49 %</p><p class="nota fragment" data-fragment-index="3">de aspereza: ruido de alta frecuencia</p></div>
+<p class="conclusion fragment" data-fragment-index="4">Más activación no es mejor imagen.</p>
+</div>
+</div>
+<aside>[Al llegar: título.] Si se optimiza a pelo, la red se deja engañar. [Flecha: las dos imágenes sin regularizar.] Sin robustez o sin Fourier sale ruido de alta frecuencia que la activa mucho pero no se parece a nada. [Flecha: con todo.] Con toda la regularización, el mismo canal 181 de layer3 da un patrón limpio. [Flecha: las cifras.] Lo medimos: sin robustez a transformaciones la activación sube un 45 %, pero la aspereza, la variación total de la imagen, sube un 49 %. [Flecha: la conclusión.] Más activación no es mejor imagen: justo lo que defiende el artículo, aquí con números. En la siguiente diapositiva, qué hacen exactamente las dos técnicas que lo evitan.</aside>
+</section>
+<section id="transformaciones" data-transition="fade">
+<div class="cabecera">
+<p class="etiqueta">CÓMO SE REGULARIZA</p>
+<h2 class="titulo">Qué le pasa a la imagen en cada paso</h2>
+</div>
+<div class="fila-t">
+<h3 class="sub-t entra" style="--i:1">Robustez: una transformación aleatoria distinta en cada paso</h3>
+<div class="pipeline arriba">
+<div class="paso-t entra" style="--i:2">
+<svg width="180" height="180" viewBox="0 0 180 180" aria-label="Imagen original esquemática de 4 por 4 píxeles con una forma en L"><defs><g id="m"><rect x="32" y="32" width="96" height="96" fill="#fbfbf9"/><rect x="56" y="32" width="24" height="72" fill="#0f6f5c"/><rect x="80" y="80" width="24" height="24" fill="#0f6f5c"/><path d="M56 32V128M80 32V128M104 32V128M32 56H128M32 80H128M32 104H128" stroke="#c9c8bf" stroke-width="1.5"/><rect x="32" y="32" width="96" height="96" fill="none" stroke="#1b1c19" stroke-width="2"/></g></defs><g transform="translate(10 10)"><use href="#m"/></g></svg>
+<p class="nombre-t">Original</p><p class="nota">224 × 224</p>
+</div>
+<div class="entra fl" style="--i:3"><x-shape kind="arrow-right" class="flecha-t"></x-shape></div>
+<div class="paso-t entra" style="--i:3">
+<svg width="180" height="180" viewBox="0 0 180 180" aria-label="La imagen con un borde de relleno reflejado alrededor"><defs><g id="m"><rect x="32" y="32" width="96" height="96" fill="#fbfbf9"/><rect x="56" y="32" width="24" height="72" fill="#0f6f5c"/><rect x="80" y="80" width="24" height="24" fill="#0f6f5c"/><path d="M56 32V128M80 32V128M104 32V128M32 56H128M32 80H128M32 104H128" stroke="#c9c8bf" stroke-width="1.5"/><rect x="32" y="32" width="96" height="96" fill="none" stroke="#1b1c19" stroke-width="2"/></g><g id="p"><rect x="20" y="20" width="120" height="120" fill="#c9c8bf"/><use href="#m"/><rect x="20" y="20" width="120" height="120" fill="none" stroke="#767771" stroke-width="1.5"/></g></defs><g transform="translate(10 10)"><use href="#p"/></g></svg>
+<p class="nombre-t">Relleno</p><p class="nota">reflejado, 16 px</p>
+</div>
+<div class="entra fl" style="--i:4"><x-shape kind="arrow-right" class="flecha-t"></x-shape></div>
+<div class="paso-t entra" style="--i:4">
+<svg width="180" height="180" viewBox="0 0 180 180" aria-label="La imagen se desplaza desde su posición anterior, marcada con línea discontinua"><defs><g id="m"><rect x="32" y="32" width="96" height="96" fill="#fbfbf9"/><rect x="56" y="32" width="24" height="72" fill="#0f6f5c"/><rect x="80" y="80" width="24" height="24" fill="#0f6f5c"/><path d="M56 32V128M80 32V128M104 32V128M32 56H128M32 80H128M32 104H128" stroke="#c9c8bf" stroke-width="1.5"/><rect x="32" y="32" width="96" height="96" fill="none" stroke="#1b1c19" stroke-width="2"/></g><g id="p"><rect x="20" y="20" width="120" height="120" fill="#c9c8bf"/><use href="#m"/><rect x="20" y="20" width="120" height="120" fill="none" stroke="#767771" stroke-width="1.5"/></g></defs><g transform="translate(10 10)"><rect x="20" y="20" width="120" height="120" fill="none" stroke="#767771" stroke-width="2" stroke-dasharray="6 5"/><g transform="translate(10 -8)"><animateTransform attributeName="transform" type="translate" values="0 0;0 0;0 0;10 -8" dur="2.4s" begin="0s"/><use href="#p"/></g></g></svg>
+<p class="nombre-t">Traslación</p><p class="nota">hasta ±16 px</p>
+</div>
+<div class="entra fl" style="--i:5"><x-shape kind="arrow-right" class="flecha-t"></x-shape></div>
+<div class="paso-t entra" style="--i:5">
+<svg width="180" height="180" viewBox="0 0 180 180" aria-label="La imagen ampliada ligeramente respecto a su tamaño anterior"><defs><g id="m"><rect x="32" y="32" width="96" height="96" fill="#fbfbf9"/><rect x="56" y="32" width="24" height="72" fill="#0f6f5c"/><rect x="80" y="80" width="24" height="24" fill="#0f6f5c"/><path d="M56 32V128M80 32V128M104 32V128M32 56H128M32 80H128M32 104H128" stroke="#c9c8bf" stroke-width="1.5"/><rect x="32" y="32" width="96" height="96" fill="none" stroke="#1b1c19" stroke-width="2"/></g><g id="p"><rect x="20" y="20" width="120" height="120" fill="#c9c8bf"/><use href="#m"/><rect x="20" y="20" width="120" height="120" fill="none" stroke="#767771" stroke-width="1.5"/></g></defs><g transform="translate(10 10)"><g transform="translate(90 72) scale(1.1) translate(-80 -80)"><use href="#p"/></g><rect x="30" y="12" width="120" height="120" fill="none" stroke="#5f605a" stroke-width="2" stroke-dasharray="6 5"/></g></svg>
+<p class="nombre-t">Escala</p><p class="nota">× 0,95 a 1,05</p>
+</div>
+<div class="entra fl" style="--i:6"><x-shape kind="arrow-right" class="flecha-t"></x-shape></div>
+<div class="paso-t entra" style="--i:6">
+<svg width="180" height="180" viewBox="0 0 180 180" aria-label="La imagen gira unos grados respecto a su orientación anterior"><defs><g id="m"><rect x="32" y="32" width="96" height="96" fill="#fbfbf9"/><rect x="56" y="32" width="24" height="72" fill="#0f6f5c"/><rect x="80" y="80" width="24" height="24" fill="#0f6f5c"/><path d="M56 32V128M80 32V128M104 32V128M32 56H128M32 80H128M32 104H128" stroke="#c9c8bf" stroke-width="1.5"/><rect x="32" y="32" width="96" height="96" fill="none" stroke="#1b1c19" stroke-width="2"/></g><g id="p"><rect x="20" y="20" width="120" height="120" fill="#c9c8bf"/><use href="#m"/><rect x="20" y="20" width="120" height="120" fill="none" stroke="#767771" stroke-width="1.5"/></g></defs><g transform="translate(10 10)"><g transform="translate(90 72) scale(1.1) translate(-80 -80)"><rect x="20" y="20" width="120" height="120" fill="none" stroke="#767771" stroke-width="1.8" stroke-dasharray="6 5"/></g><g transform="translate(90 72)"><g transform="rotate(9)"><animateTransform attributeName="transform" type="rotate" values="0;0;0;9" dur="3s" begin="0s"/><g transform="scale(1.1) translate(-80 -80)"><use href="#p"/></g></g></g></g></svg>
+<p class="nombre-t">Rotación</p><p class="nota">de −5° a +5°</p>
+</div>
+<div class="entra fl" style="--i:7"><x-shape kind="arrow-right" class="flecha-t"></x-shape></div>
+<div class="paso-t entra" style="--i:7">
+<svg width="180" height="180" viewBox="0 0 180 180" aria-label="Segundo desplazamiento, más pequeño"><defs><g id="m"><rect x="32" y="32" width="96" height="96" fill="#fbfbf9"/><rect x="56" y="32" width="24" height="72" fill="#0f6f5c"/><rect x="80" y="80" width="24" height="24" fill="#0f6f5c"/><path d="M56 32V128M80 32V128M104 32V128M32 56H128M32 80H128M32 104H128" stroke="#c9c8bf" stroke-width="1.5"/><rect x="32" y="32" width="96" height="96" fill="none" stroke="#1b1c19" stroke-width="2"/></g><g id="p"><rect x="20" y="20" width="120" height="120" fill="#c9c8bf"/><use href="#m"/><rect x="20" y="20" width="120" height="120" fill="none" stroke="#767771" stroke-width="1.5"/></g></defs><g transform="translate(10 10)"><g transform="translate(90 72) rotate(9) scale(1.1) translate(-80 -80)"><rect x="20" y="20" width="120" height="120" fill="none" stroke="#767771" stroke-width="1.8" stroke-dasharray="6 5"/></g><g transform="translate(-6 8)"><animateTransform attributeName="transform" type="translate" values="0 0;0 0;0 0;-6 8" dur="3.6s" begin="0s"/><g transform="translate(90 72) rotate(9) scale(1.1) translate(-80 -80)"><use href="#p"/></g></g></g></svg>
+<p class="nombre-t">Traslación</p><p class="nota">hasta ±8 px</p>
+</div>
+<div class="entra fl" style="--i:8"><x-shape kind="arrow-right" class="flecha-t"></x-shape></div>
+<div class="paso-t entra" style="--i:8">
+<svg width="180" height="180" viewBox="0 0 180 180" aria-label="Recorte central del tamaño original; el encuadre cambia en cada paso"><defs><g id="m"><rect x="32" y="32" width="96" height="96" fill="#fbfbf9"/><rect x="56" y="32" width="24" height="72" fill="#0f6f5c"/><rect x="80" y="80" width="24" height="24" fill="#0f6f5c"/><path d="M56 32V128M80 32V128M104 32V128M32 56H128M32 80H128M32 104H128" stroke="#c9c8bf" stroke-width="1.5"/><rect x="32" y="32" width="96" height="96" fill="none" stroke="#1b1c19" stroke-width="2"/></g><g id="p"><rect x="20" y="20" width="120" height="120" fill="#c9c8bf"/><use href="#m"/><rect x="20" y="20" width="120" height="120" fill="none" stroke="#767771" stroke-width="1.5"/></g><clipPath id="r"><rect x="32" y="32" width="96" height="96"/></clipPath></defs><g transform="translate(10 10)"><g opacity="0.22"><g transform="translate(84 80)"><animateTransform attributeName="transform" type="translate" values="84 80;90 74;78 86;88 84;80 76;84 80" dur="4.8s" begin="0s" repeatCount="indefinite"/><g transform="rotate(9)"><animateTransform attributeName="transform" type="rotate" values="9;3;13;5;12;9" dur="4.8s" begin="0s" repeatCount="indefinite"/><g transform="scale(1.1) translate(-80 -80)"><use href="#p"/></g></g></g></g><g clip-path="url(#r)"><g transform="translate(84 80)"><animateTransform attributeName="transform" type="translate" values="84 80;90 74;78 86;88 84;80 76;84 80" dur="4.8s" begin="0s" repeatCount="indefinite"/><g transform="rotate(9)"><animateTransform attributeName="transform" type="rotate" values="9;3;13;5;12;9" dur="4.8s" begin="0s" repeatCount="indefinite"/><g transform="scale(1.1) translate(-80 -80)"><use href="#p"/></g></g></g></g><rect x="32" y="32" width="96" height="96" fill="none" stroke="#1b1c19" stroke-width="4"/></g></svg>
+<p class="nombre-t">Recorte</p><p class="nota">central, 224 × 224</p>
+</div>
+</div>
+</div>
+<div class="fila-t fragment" data-fragment-index="1">
+<h3 class="sub-t">Fourier: el optimizador mueve el espectro, no los píxeles</h3>
+<div class="pipeline">
+<div class="bloque-f entra" style="--i:10"><p class="simbolo">θ</p><p class="nota">coeficientes de Fourier</p></div>
+<div class="entra" style="--i:10"><x-shape kind="arrow-right" class="flecha-t"></x-shape></div>
+<div class="bloque-f entra" style="--i:11"><p class="simbolo">× 1/f</p><p class="nota">las frecuencias bajas avanzan antes</p></div>
+<div class="entra" style="--i:11"><x-shape kind="arrow-right" class="flecha-t"></x-shape></div>
+<div class="bloque-f entra" style="--i:12"><p class="simbolo">F⁻¹</p><p class="nota">transformada inversa</p></div>
+<div class="entra" style="--i:12"><x-shape kind="arrow-right" class="flecha-t"></x-shape></div>
+<div class="bloque-f entra" style="--i:13"><p class="simbolo">M</p><p class="nota">color decorrelado a RGB</p></div>
+<div class="entra" style="--i:13"><x-shape kind="arrow-right" class="flecha-t"></x-shape></div>
+<div class="bloque-f entra" style="--i:14"><p class="simbolo">σ</p><p class="nota">valores en [0, 1]</p></div>
+<div class="entra" style="--i:14"><x-shape kind="arrow-right" class="flecha-t"></x-shape></div>
+<div class="evol chica">
+<img src="img/paso_001.png" alt="La imagen al empezar: ruido">
+<img class="i16" src="img/paso_016.png" alt="La imagen a los 16 pasos">
+<img class="i64" src="img/paso_064.png" alt="La imagen a los 64 pasos">
+<img class="i256" src="img/paso_256.png" alt="La imagen final que recibe la red">
+</div>
+</div>
+</div>
+<p class="nota fragment" data-fragment-index="2">Además, penalizaciones opcionales en la pérdida (peso 0 por defecto): L1 · variación total · desenfoque.</p>
+<aside>[Al llegar: título y robustez, que se anima sola.] Así es la regularización por dentro. Arriba, la robustez: en cada paso, antes de entrar en la red, la imagen se rellena por reflexión, se desplaza hasta 16 píxeles, se escala entre 0,95 y 1,05, se gira entre menos 5 y 5 grados, se desplaza otra vez hasta 8 píxeles y se recorta al tamaño original. El último recuadro sigue moviéndose a propósito: cada paso usa una transformación aleatoria distinta, así que un patrón que solo funciona en una posición exacta, que es lo que hace el ruido adversarial, no sobrevive. Los movimientos del dibujo están exagerados para que se vean. [Flecha: la cadena de Fourier.] Abajo, la parametrización: el optimizador no toca píxeles sino coeficientes de Fourier. Se escalan por 1/f para que las frecuencias bajas avancen antes que el detalle fino, se vuelven a la imagen, el color pasa de una base decorrelada a RGB y una sigmoide deja los valores entre 0 y 1. Al final de la cadena se ve formarse la imagen, de ruido a patrón. [Flecha: penalizaciones.] Las penalizaciones de frecuencia del artículo también están, pero con estas dos técnicas no hacen falta.</aside>
+</section>
+<section id="app-red" data-transition="fade">
+<div class="cabecera">
+<p class="etiqueta">LA APLICACIÓN</p>
+<h2 class="titulo">Recorrer la red con una foto</h2>
+</div>
+<div class="app">
+<div class="capturas" style="gap:20px">
+<img class="entra" style="--i:1;width:980px;height:341px" src="img/app_red.png" alt="Captura de la aplicación: diagrama 3D de la red por etapas con los mapas de activación de la foto y el top-5 de especies">
+<img class="entra" style="--i:2;width:980px;height:299px" src="img/app_neurona.png" alt="Captura de la aplicación: modo neurona, mapa de 28 por 28 del canal 40 de layer2 y su campo receptivo sobre la foto">
+</div>
+<div class="puntos">
+<div class="punto fragment" data-fragment-index="1"><p class="n-punto">1</p><div class="cuerpo"><h3>Tres modelos</h3><p class="nota">ResNet-18, 50 y 152, y cualquiera de sus bloques</p></div></div>
+<div class="punto fragment" data-fragment-index="2"><p class="n-punto">2</p><div class="cuerpo"><h3>Cuatro objetivos</h3><p class="nota">Canal, neurona, capa o varios canales</p></div></div>
+<div class="punto fragment" data-fragment-index="3"><p class="n-punto">3</p><div class="cuerpo"><h3>La foto, dentro de la red</h3><p class="nota">Mapas de activación reales en cada etapa y top-5 de especies</p></div></div>
+<div class="punto fragment" data-fragment-index="4"><p class="n-punto">4</p><div class="cuerpo"><h3>Campo receptivo</h3><p class="nota">Qué parte de la foto ve cada neurona</p></div></div>
+</div>
+</div>
+<div class="foco fragment" data-fragment-index="1" style="left:619px;top:336px;width:205px;height:39px"></div>
+<div class="foco fragment" data-fragment-index="2" style="left:130px;top:288px;width:335px;height:43px"></div>
+<div class="foco fragment" data-fragment-index="3" style="left:154px;top:412px;width:624px;height:183px"></div>
+<div class="foco fragment" data-fragment-index="3" style="left:832px;top:364px;width:263px;height:236px"></div>
+<div class="foco fragment" data-fragment-index="4" style="left:392px;top:708px;width:205px;height:205px"></div>
+<div class="foco fragment" data-fragment-index="4" style="left:602px;top:731px;width:134px;height:134px"></div>
+<aside>Esta diapositiva va con clics: cada clic enciende un punto y lo marca en naranja en la captura. La aplicación lo reúne todo. Uno: se elige entre ResNet-18, 50 y 152, y dentro de cada etapa cualquier bloque. Dos: el objetivo, canal, neurona, capa o varios canales. Tres: subes una foto y la red aparece por etapas en 3D; cada pila son los mapas de activación reales de esa foto, y a la derecha el top-5 de especies. Cuatro: en modo neurona se elige un píxel concreto del mapa, aquí el canal 40 de layer2, y la miniatura enseña su campo receptivo, los 99 por 99 píxeles de la foto que esa neurona llega a ver.</aside>
+</section>
+<section id="app-optimizacion" data-transition="fade">
+<div class="cabecera">
+<p class="etiqueta">LA APLICACIÓN</p>
+<h2 class="titulo">Optimizar y ver cómo converge</h2>
+</div>
+<div class="app">
+<div class="capturas">
+<img class="entra" style="--i:1;width:1120px;height:619px" src="img/app_optim.png" alt="Captura de la aplicación: mapa del canal 40 sobre la foto, cuatro capturas de la optimización en los pasos 64, 128, 192 y 256, y las gráficas de activación, aspereza y cambio por paso">
+</div>
+<div class="puntos">
+<div class="punto fragment" data-fragment-index="1"><p class="n-punto">1</p><div class="cuerpo"><h3>Paso a paso</h3><p class="nota">Capturas al 25, 50, 75 y 100 % de los pasos</p></div></div>
+<div class="punto fragment" data-fragment-index="2"><p class="n-punto">2</p><div class="cuerpo"><h3>Métricas en vivo</h3><p class="nota">Activación frente a la foto, aspereza y cambio por paso</p></div></div>
+<div class="punto fragment" data-fragment-index="3"><p class="n-punto">3</p><div class="cuerpo"><h3>Los mandos del artículo</h3><p class="nota">Robustez, Fourier, penalizaciones · CPU o GPU · registro en W&amp;B</p></div></div>
+</div>
+</div>
+<div class="foco fragment" data-fragment-index="1" style="left:385px;top:285px;width:861px;height:270px"></div>
+<div class="foco fragment" data-fragment-index="2" style="left:139px;top:692px;width:1107px;height:221px"></div>
+<aside>También con clics. Con el objetivo elegido se pulsa Generar y la optimización corre de verdad en el servidor. Uno: arriba, cuatro capturas repartidas entre los pasos que se pidan, con la barra de progreso encima. Dos: abajo, las métricas en tiempo real: la activación, con una línea que marca cuánto la activa la foto real; la aspereza, que es la que suben o bajan los regularizadores; y el cambio por paso, que dice si ya ha convergido. Tres: todos los mandos de las figuras interactivas del artículo están en la página, además de elegir CPU o GPU y registrar el run en Weights and Biases.</aside>
+</section>
+</div>
+<div class="notas" aria-live="polite"></div>
+<div class="ayuda">← → avanzar · N notas · F pantalla completa</div>
+<div class="contador"></div>
+<script>
+
+(function () {
+  var lienzo = document.querySelector('.lienzo');
+  var secciones = Array.prototype.slice.call(lienzo.children);
+  var notas = document.querySelector('.notas');
+  var contador = document.querySelector('.contador');
+  var actual = 0, paso = 0;
+
+  // Pasos de cada diapositiva: los data-fragment-index distintos, de menor a mayor.
+  function pasosDe(s) {
+    var vistos = {};
+    s.querySelectorAll('.fragment').forEach(function (f) { vistos[+f.dataset.fragmentIndex || 0] = true; });
+    return Object.keys(vistos).map(Number).sort(function (a, b) { return a - b; });
+  }
+  function encajar() {
+    var k = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+    lienzo.style.transform = 'scale(' + k + ') translate(-50%, -50%)';
+  }
+  // Reinicia una animacion CSS (las cifras que cuentan al aparecer).
+  function reiniciar(el) { el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; }
+
+  function aplicarPasos(s, n) {
+    var pasos = pasosDe(s);
+    s.querySelectorAll('.fragment').forEach(function (f) {
+      var i = pasos.indexOf(+f.dataset.fragmentIndex || 0);
+      var antes = f.classList.contains('visible');
+      f.classList.toggle('visible', i < n);
+      f.classList.toggle('current-fragment', i === n - 1);
+      if (!antes && i < n && f.classList.contains('n')) reiniciar(f);
+    });
+  }
+  function mostrar(i, n) {
+    secciones.forEach(function (s, k) { s.classList.toggle('activa', k === i); });
+    var s = secciones[i];
+    // Las animaciones SMIL de los dibujos vuelven a empezar al llegar a la diapositiva.
+    if (i !== actual || n === 0) s.querySelectorAll('svg').forEach(function (g) { if (g.setCurrentTime) g.setCurrentTime(0); });
+    actual = i; paso = n;
+    aplicarPasos(s, n);
+    var aside = s.querySelector('aside');
+    notas.textContent = aside ? aside.textContent : '';
+    contador.textContent = (i + 1) + ' / ' + secciones.length;
+    history.replaceState(null, '', '#' + (i + 1));
+  }
+  function siguiente() {
+    var total = pasosDe(secciones[actual]).length;
+    if (paso < total) { paso += 1; aplicarPasos(secciones[actual], paso); }
+    else if (actual < secciones.length - 1) mostrar(actual + 1, 0);
+  }
+  function anterior() {
+    if (paso > 0) { paso -= 1; aplicarPasos(secciones[actual], paso); }
+    else if (actual > 0) mostrar(actual - 1, pasosDe(secciones[actual - 1]).length);
+  }
+  document.addEventListener('keydown', function (e) {
+    document.querySelector('.ayuda').style.display = 'none';
+    if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].indexOf(e.key) >= 0) { e.preventDefault(); siguiente(); }
+    else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].indexOf(e.key) >= 0) { e.preventDefault(); anterior(); }
+    else if (e.key === 'Home') mostrar(0, 0);
+    else if (e.key === 'End') mostrar(secciones.length - 1, 0);
+    else if (e.key === 'n' || e.key === 'N') notas.classList.toggle('abiertas');
+    else if (e.key === 'f' || e.key === 'F') { if (!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); }
+  });
+  document.addEventListener('click', function (e) { if (e.clientX > window.innerWidth / 3) siguiente(); else anterior(); });
+  window.addEventListener('resize', encajar);
+  encajar();
+  var inicial = parseInt(location.hash.slice(1), 10);
+  mostrar(inicial >= 1 && inicial <= secciones.length ? inicial - 1 : 0, 0);
+})();
+
+</script>
+</body>
+</html>
