@@ -156,6 +156,7 @@ scripts/get_data.py         Descarga de pesos, metadatos, fotos y dataset
 scripts/evaluar_fotos.py    El acierto del clasificador que cita este README
 scripts/demo.py, sesion.py  La demostración por terminal
 docs/                       Viabilidad, propuestas y guía de la demostración
+docs/presentacion/          La presentación (5 min): abrir index.html, flechas para avanzar
 tests/                      159 tests de forma, invariancia y reproducibilidad
 run.py                      Punto de entrada de la plantilla (ver abajo)
 ```
