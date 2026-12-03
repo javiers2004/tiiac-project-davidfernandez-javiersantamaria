@@ -25,6 +25,7 @@ env/
 
 # ---- seguimiento de experimentos (el historial real vive en el servidor) ----
 wandb/
+.registros/
 mlruns/
 runs/
 

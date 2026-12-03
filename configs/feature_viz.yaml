@@ -169,9 +169,14 @@ salida:
 wandb:
   proyecto: tiiac-2026
   entidad: javier-santamaria-p-deusto
-  # 'disabled' no registra nada, 'offline' guarda en wandb/ para sincronizar
+  # 'disabled' no registra nada, 'offline' guarda en local para sincronizar
   # despues con `wandb sync`, y 'online' sube segun corre.
   modo: online
+  # Donde escribe W&B sus runs. NO puede ser la raiz: wandb crea alli una
+  # carpeta 'wandb/' que Python toma por el paquete del mismo nombre y que
+  # tapa a la libreria instalada, con lo que `pytest tests/` falla desde la
+  # raiz del repositorio.
+  directorio: .registros
   # Cada cuantos pasos se sube la imagen al run. Es la figura
   # Step 1 / 32 / 128 / 256 del articulo, generada sola. 0 lo desactiva;
   # subir 256 imagenes por run cuesta tiempo y espacio en el servidor.
