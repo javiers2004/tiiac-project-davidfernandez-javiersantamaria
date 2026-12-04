@@ -6,7 +6,17 @@ que los tests puedan correr con modo='disabled'.
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any
+
+_AVISADO: set[str] = set()
+
+
+def _avisar_una_vez(mensaje: str) -> None:
+    """Imprime un aviso la primera vez. Dentro del bucle se repetiria 256 veces."""
+    if mensaje not in _AVISADO:
+        _AVISADO.add(mensaje)
+        print(mensaje)
 
 
 def abrir_run(cfg: dict, nombre: str | None = None) -> Any | None:
@@ -33,19 +43,40 @@ def abrir_run(cfg: dict, nombre: str | None = None) -> Any | None:
         print("aviso: sin clave de W&B (WANDB_API_KEY); se sigue sin registrar")
         return None
 
+    # W&B escribe sus runs en una carpeta 'wandb/'. Si la crea en la raiz del
+    # repositorio, Python la toma por el paquete 'wandb' (es un paquete de
+    # espacio de nombres: no necesita __init__.py) y tapa a la libreria
+    # instalada, de modo que `pytest tests/` falla desde la raiz. Se cuelga
+    # por eso de un directorio propio.
+    destino = Path(wcfg.get("directorio", ".registros"))
+    destino.mkdir(parents=True, exist_ok=True)
+
     return wandb.init(
         project=wcfg.get("proyecto", "tiiac-2026"),
         entity=wcfg.get("entidad"),
         name=nombre or cfg["experimento"]["nombre"],
         config=cfg,
         mode=wcfg.get("modo", "online"),
+        dir=str(destino),
     )
 
 
 def registrar(run: Any | None, metricas: dict, paso: int | None = None) -> None:
-    """Registra metricas si hay run abierto. Silencioso si no."""
-    if run is not None:
+    """Registra metricas si hay run abierto. Silencioso si no.
+
+    Un fallo de W&B no puede tumbar la optimizacion. Pasa cuando dos
+    optimizaciones se solapan: wandb.init() devuelve el run global que ya
+    existe, de modo que las dos comparten objeto y la que termina primero lo
+    cierra; la otra revienta en el siguiente log con varios minutos de
+    calculo ya hecho. La imagen importa mas que el registro.
+    """
+    if run is None:
+        return
+    try:
         run.log(metricas, step=paso)
+    except Exception as e:                                   # noqa: BLE001
+        _avisar_una_vez(f"aviso: W&B dejo de registrar ({type(e).__name__}); "
+                        "la optimizacion sigue")
 
 
 def registrar_imagen(run: Any | None, clave: str, imagen, paso: int | None = None,
@@ -66,4 +97,8 @@ def registrar_imagen(run: Any | None, clave: str, imagen, paso: int | None = Non
         return
 
     lote = imagen if imagen.dim() == 4 else imagen.unsqueeze(0)
-    run.log({clave: [wandb.Image(f, caption=titulo) for f in lote]}, step=paso)
+    try:
+        run.log({clave: [wandb.Image(f, caption=titulo) for f in lote]}, step=paso)
+    except Exception as e:                                   # noqa: BLE001
+        _avisar_una_vez(f"aviso: W&B dejo de registrar ({type(e).__name__}); "
+                        "la optimizacion sigue")

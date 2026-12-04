@@ -15,7 +15,7 @@ Dos páginas se leen enteras. Quince, no.
 ## Qué es esto
 
 Replicación de Olah, Mordvintsev y Schubert (2017), *Feature Visualization*, sobre
-un ResNet-18 preentrenado en Pl@ntNet-300K. El artículo no publica métricas: el
+los ResNet-18, 50 y 152 preentrenados en Pl@ntNet-300K. El artículo no publica métricas: el
 objetivo es reproducir sus técnicas y sus figuras. Encima se construye una
 interfaz web de inspección (`src/app/serve.py`, sin framework: biblioteca
 estándar y una página con Preact incluido).

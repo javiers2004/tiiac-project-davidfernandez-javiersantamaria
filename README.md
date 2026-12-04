@@ -1,9 +1,11 @@
 # Visualización de características sobre Pl@ntNet-300K
 
 Replicación de **Olah, Mordvintsev & Schubert, 2017 · *Feature Visualization***
-sobre el ResNet-18 preentrenado en **Pl@ntNet-300K**, con una herramienta de
-inspección construida encima: subes una foto de una planta, te dice qué
-neuronas activa y te genera el patrón que cada una busca.
+sobre los **ResNet-18, 50 y 152** preentrenados en **Pl@ntNet-300K**, con una
+herramienta de inspección construida encima: subes una foto de una planta, te
+dice qué neuronas activa y te genera el patrón que cada una busca. Las tres
+redes se eligen desde el aplicativo; las cifras de este README y las figuras
+del informe son del ResNet-18.
 
 - **Paper:** [distill.pub/2017/feature-visualization](https://distill.pub/2017/feature-visualization/) · DOI [10.23915/distill.00007](https://doi.org/10.23915/distill.00007)
 - **Implementación de referencia:** [tensorflow/lucid](https://github.com/tensorflow/lucid) (TensorFlow; aquí se reimplementa en PyTorch y se contrasta contra ella)
@@ -36,7 +38,7 @@ entre las 144 especies con 300 o más imágenes de entrenamiento. Se reproduce c
 
 La reproducción del argumento central del artículo es medible: desactivando la
 robustez a transformaciones (`--sin-robustez`), la activación final **sube** de
-+4,93 a +7,15 mientras la aspereza de la imagen empeora de 0,164 a 0,245 (canal
++5,01 a +6,98 mientras la aspereza de la imagen empeora de 0,160 a 0,241 (canal
 181 de `layer3.1.conv2`, en CPU). Mejor óptimo, peor imagen, que es exactamente lo
 que el artículo defiende. Las dos cifras se imprimen al terminar cada ejecución.
 
@@ -94,7 +96,7 @@ recorre en un diagrama 3D: una etapa entera (DeepDream), uno o varios canales,
 o una sola neurona con su campo receptivo, en ResNet-18, 50 o 152 y en
 cualquier bloque de cada etapa. La optimización enseña sus pasos intermedios y
 sus métricas (activación, aspereza y cambio por paso) mientras corre. Los detalles
-están en [`docs/informe-tecnico-v2.pdf`](docs/informe-tecnico-v2.pdf).
+están en [`docs/informe-tecnico-v3.pdf`](docs/informe-tecnico-v3.pdf).
 
 ## Ejecución
 
@@ -155,7 +157,7 @@ src/app/static/             La interfaz (HTML, CSS y JS con Preact incluido)
 scripts/get_data.py         Descarga de pesos, metadatos, fotos y dataset
 scripts/evaluar_fotos.py    El acierto del clasificador que cita este README
 scripts/demo.py, sesion.py  La demostración por terminal
-docs/                       Viabilidad, propuestas y guía de la demostración
+docs/                       Informe técnico, viabilidad y propuestas
 docs/presentacion/          La presentación (5 min): abrir index.html, flechas para avanzar
 tests/                      159 tests de forma, invariancia y reproducibilidad
 run.py                      Punto de entrada de la plantilla (ver abajo)
