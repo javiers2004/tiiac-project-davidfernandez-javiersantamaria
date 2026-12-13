@@ -162,16 +162,8 @@ section.gris { background: var(--claro2); }
 .lema-idea .fuente { font-size: 24px; font-weight: 400; color: var(--suave); }
 
 /* ---------- cierre ---------- */
-.cierre .titulo { font-size: 88px; color: var(--texto-osc); }
-.resumen { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 18px; }
-.resumen li { font-size: 30px; line-height: 1.35; color: var(--suave-osc); }
-.resumen li b { color: var(--texto-osc); font-weight: 600; }
-.galeria { display: flex; gap: 20px; }
-.galeria figure { margin: 0; display: flex; flex-direction: column; gap: 10px; }
-.galeria img { width: 254px; height: 180px; object-fit: cover; border-radius: 6px; }
-.galeria figcaption { font-size: 20px; color: var(--suave-osc); font-family: 'Source Code Pro', 'Courier New', monospace; }
-.pie-final { display: flex; justify-content: space-between; align-items: baseline; gap: 48px; }
-.pie-final .autores { margin: 0; font-size: 28px; color: var(--texto-osc); }
+.cierre { align-items: center; justify-content: center; gap: 16px; }
+.cierre .titulo { font-size: 120px; color: var(--texto-osc); }
 
 /* ---------- objetivos ---------- */
 .tarjetas { display: flex; gap: 36px; }
@@ -632,28 +624,9 @@ x-shape[kind="arrow-left"] { clip-path: polygon(100% 30%, 40% 30%, 40% 0, 0 50%,
 <aside>También con clics. Con el objetivo elegido se pulsa Generar y la optimización corre de verdad en el servidor. Uno: arriba, cuatro capturas repartidas entre los pasos que se pidan, con la barra de progreso encima. Dos: abajo, las métricas en tiempo real: la activación, con una línea que marca cuánto la activa la foto real; la aspereza, que es la que suben o bajan los regularizadores; y el cambio por paso, que dice si ya ha convergido. Tres: todos los mandos de las figuras interactivas del artículo están en la página, además de elegir CPU o GPU y registrar el run en Weights and Biases.</aside>
 </section>
 <section id="preguntas" class="oscura cierre" data-transition="fade">
-<div class="cabecera">
 <p class="etiqueta entra" style="--i:0">FEATURE VISUALIZATION · PL@NTNET-300K</p>
 <h2 class="titulo entra" style="--i:1">Preguntas</h2>
-</div>
-<ul class="resumen">
-<li class="entra" style="--i:2"><b>Se optimiza la imagen, no la red.</b> Los pesos del checkpoint no se tocan en ningún momento.</li>
-<li class="entra" style="--i:3"><b>La regularización empeora la optimización a propósito.</b> La robustez se paga en puntuación; Fourier sale gratis.</li>
-<li class="entra" style="--i:4"><b>La herramienta junta las dos mitades.</b> Con una foto se ve dónde mira la red; con el patrón, qué busca cada unidad.</li>
-</ul>
-<div class="galeria entra" style="--i:5">
-<figure><img src="img/canal.png" alt="Patrón del canal 181 de layer3"><figcaption>canal</figcaption></figure>
-<figure><img src="img/neurona.png" alt="Patrón de una neurona concreta"><figcaption>neurona</figcaption></figure>
-<figure><img src="img/capa.png" alt="DeepDream: la capa entera"><figcaption>capa</figcaption></figure>
-<figure><img src="img/clase.png" alt="Patrón de una clase de la salida"><figcaption>clase</figcaption></figure>
-<figure><img src="img/suma.png" alt="Dos canales sumados: interacción"><figcaption>suma</figcaption></figure>
-<figure><img src="img/patron.png" alt="Patrón del canal 362 de layer4"><figcaption>canal 362</figcaption></figure>
-</div>
-<div class="pie-final entra" style="--i:6">
-<p class="autores">David Fernández · Javier Santamaría</p>
-<p class="nota mono">README.md · docs/informe-tecnico-v3.pdf · python -m src.app.serve</p>
-</div>
-<aside>[Diapositiva de cierre, para tenerla puesta durante las preguntas.] Gracias. Dejamos en pantalla las tres ideas por si sirven de referencia, y abajo los seis objetivos que soporta la herramienta. Quedamos a vuestra disposición. — [SI NADIE PREGUNTA] podéis tirar vosotros del hilo: por ejemplo, que el resultado de Fourier es aportación propia y no una repetición del artículo, o que las ablaciones están medidas sobre una sola unidad y extenderlas a una muestra es lo primero del trabajo futuro.</aside>
+<aside>[Diapositiva de cierre, para tenerla puesta durante las preguntas.] Gracias. — [SI NADIE PREGUNTA] podéis tirar vosotros del hilo: por ejemplo, que el resultado de Fourier es aportación propia y no una repetición del artículo, o que las ablaciones están medidas sobre una sola unidad y extenderlas a una muestra es lo primero del trabajo futuro.</aside>
 </section>
 </div>
 <div class="notas" aria-live="polite"></div>
