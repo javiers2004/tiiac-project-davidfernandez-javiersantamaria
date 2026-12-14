@@ -331,6 +331,19 @@ section.gris { background: var(--claro2); }
 }
 
 /* ---------- transformaciones ---------- */
+#transformaciones { position: relative; }
+/* El ejemplo sin regularizar entra grande, porque es lo que justifica todo lo
+   demas, y se encoge a la esquina en cuanto aparece el primer metodo. */
+.premisa { position: absolute; right: 128px; top: 128px; display: flex; gap: 22px; align-items: flex-start;
+           width: 524px; transform-origin: 100% 0;
+           transition: transform 700ms cubic-bezier(.3,.75,.2,1); }
+#transformaciones:not(:has(.fragment.visible)) .premisa { transform: translateY(170px) scale(1.9); }
+.premisa img { width: 200px; height: 200px; flex: none; border-radius: 6px; box-shadow: 0 0 0 3px var(--naranja); }
+.premisa h3 { margin: 0 0 10px; font-size: 28px; font-weight: 700; }
+.premisa .cifras { display: grid; grid-template-columns: auto auto; gap: 2px 16px; margin: 0 0 12px;
+                   font-family: 'Source Code Pro', 'Courier New', monospace; font-size: 22px; color: var(--naranja); }
+.premisa .cifras span { white-space: nowrap; }
+.premisa p { margin: 0; font-size: 24px; line-height: 1.3; color: var(--suave); }
 .fila-t { display: flex; flex-direction: column; gap: 20px; }
 .sub-t { margin: 0; font-size: 32px; font-weight: 700; line-height: 1.2; }
 .pipeline { display: flex; align-items: center; gap: 12px; }
@@ -345,6 +358,97 @@ section.gris { background: var(--claro2); }
 .bloque-f .nota { color: var(--tinta); }
 
 /* ---------- la aplicacion ---------- */
+/* --- Diapositiva 7: camara por paso sobre la captura, y un ultimo paso con
+   los mandos. El deslizador de decay_power se mueve solo entre sus cuatro
+   valores y la imagen y las dos cifras cambian con el: son ejecuciones reales
+   del canal 40 de layer2.1.conv2, 256 pasos, semilla 42. */
+#app-optimizacion .capturas { position: relative; width: 1120px; height: 619px;
+                              overflow: hidden; border-radius: 8px; flex: none; display: block; }
+#app-optimizacion .lente7 { position: absolute; inset: 0; transform-origin: 0 0;
+                            transition: transform 850ms cubic-bezier(.3,.75,.2,1), opacity 400ms ease; }
+#app-optimizacion .lente7 img { box-shadow: none; border-radius: 0; }
+#app-optimizacion:has(.punto[data-fragment-index="1"].current-fragment) .lente7 { transform: translate(-343.8px, -0.0px) scale(1.3171); }
+#app-optimizacion:has(.punto[data-fragment-index="2"].current-fragment) .lente7 { transform: translate(0px, 0px) scale(1); }
+#app-optimizacion:has(.punto[data-fragment-index="3"].current-fragment) .lente7 { transform: translate(-343.8px, -71.8px) scale(1.3171); }
+#app-optimizacion:has(.punto[data-fragment-index="4"].current-fragment) .lente7 { transform: translate(-6.2px, 709.6px) scale(1); }
+#app-optimizacion:has(.punto[data-fragment-index="5"].current-fragment) .lente7 { transform: translate(-336.1px, 288.1px) scale(1.283); }
+#app-optimizacion .puntos { gap: 28px; }
+#app-optimizacion .focos7 { position: absolute; inset: 0; overflow: hidden; border-radius: 8px; pointer-events: none; }
+
+/* La tira de los mandos es la seccion "Parametros de la optimizacion" de la propia
+   pagina, capturada tal cual y pegada encima de la captura de los resultados: en la
+   aplicacion esta justo ahi. En el ultimo paso la camara sube hasta ella. Encima se
+   dibuja el deslizador de decay_power moviendose solo entre sus cuatro valores y la
+   imagen final cambiando con el: son ejecuciones reales del canal 40 de
+   layer2.1.conv2, 256 pasos, semilla 42. */
+#app-optimizacion .tira7 { position: absolute; left: 0; bottom: 100%; width: 1120px; height: 726.3px; }
+.mandos7 { position: absolute; inset: 0; pointer-events: none; }
+.mandos7.fragment { opacity: 0; transform: none; transition: opacity 300ms ease; }
+.mandos7.fragment.visible { opacity: 0; }
+.mandos7.fragment.current-fragment { opacity: 1; transition: opacity 400ms ease 500ms; }
+/* tapa el deslizador quieto de la captura para poder dibujar el que se mueve */
+.mandos7 .tapa7 { position: absolute; left: 318px; top: -168px; width: 246px; height: 34px; background: var(--claro); }
+.mandos7 .tapa-res { position: absolute; left: 1088px; top: -222.3px; width: 25px; height: 15.5px; background: var(--claro); }
+.mandos7 .resumen7 { position: absolute; left: 1060px; top: -222.3px; width: 49.5px; height: 15.5px;
+                     font-size: 12.1px; line-height: 15.5px; text-align: right; color: #767771;
+                     font-variant-numeric: tabular-nums; }
+.mandos7 .resumen7 span { position: absolute; right: 0; top: 0; }
+.mandos7 .pista7 { position: absolute; left: 328.7px; top: -147px; width: 224.4px; height: 3.4px;
+                   border-radius: 2px; background: var(--linea); }
+.mandos7 .relleno7 { position: absolute; left: 0; top: 0; height: 100%; border-radius: 2px;
+                     background: var(--verde); animation: mando-ancho 9.6s cubic-bezier(.45,0,.2,1) infinite; }
+.mandos7 .pomo7 { position: absolute; top: 1.7px; width: 10.4px; height: 10.4px; margin: -5.2px 0 0 -5.2px;
+                  border-radius: 50%; background: var(--verde); box-shadow: 0 0 0 4px rgba(15,111,92,.16);
+                  animation: mando-pos 9.6s cubic-bezier(.45,0,.2,1) infinite; }
+.mandos7 .valor7 { position: absolute; left: 328.7px; top: -166px; width: 224.4px; height: 14px;
+                   font-size: 11.2px; line-height: 14px; color: var(--verde); font-variant-numeric: tabular-nums; }
+.mandos7 .valor7 span { position: absolute; top: 0; transform: translateX(-50%); }
+/* la imagen final, que cambia con el mando */
+.mandos7 .final7 { position: absolute; left: 903.7px; top: 32.7px; width: 207.6px; height: 206.8px; }
+.mandos7 .final7 img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 0; box-shadow: none; }
+.mandos7 .anim-paso { animation-duration: 9.6s; animation-timing-function: steps(1, end);
+                      animation-iteration-count: infinite; }
+@keyframes mando-pos {
+    0.000% { left:0% }
+   14.580% { left:0% }
+   25.000% { left:25% }
+   39.580% { left:25% }
+   50.000% { left:50% }
+   64.580% { left:50% }
+   75.000% { left:100% }
+   89.580% { left:100% }
+  100.000% { left:0% }
+}
+@keyframes mando-ancho {
+    0.000% { width:0% }
+   14.580% { width:0% }
+   25.000% { width:25% }
+   39.580% { width:25% }
+   50.000% { width:50% }
+   64.580% { width:50% }
+   75.000% { width:100% }
+   89.580% { width:100% }
+  100.000% { width:0% }
+}
+@keyframes mando-0 {
+    0.000% { opacity: 1 }
+   25.000% { opacity: 0 }
+}
+@keyframes mando-1 {
+    0.000% { opacity: 0 }
+   25.000% { opacity: 1 }
+   50.000% { opacity: 0 }
+}
+@keyframes mando-2 {
+    0.000% { opacity: 0 }
+   50.000% { opacity: 1 }
+   75.000% { opacity: 0 }
+}
+@keyframes mando-3 {
+    0.000% { opacity: 0 }
+   75.000% { opacity: 1 }
+  100.000% { opacity: 0 }
+}
 .app { display: flex; gap: 64px; align-items: flex-start; }
 .capturas { display: flex; flex-direction: column; gap: 24px; position: relative; }
 .capturas img { border-radius: 8px; object-fit: contain; box-shadow: 0 2px 0 var(--linea), 0 12px 40px rgba(27,28,25,.14); }
@@ -582,7 +686,7 @@ x-shape[kind="arrow-left"] { clip-path: polygon(100% 30%, 40% 30%, 40% 0, 0 50%,
 <p class="nota">Sirve para ver qué detecta la unidad.</p>
 <p class="nota">El ejemplo es el canal 40 de layer2, ResNet-18; vale igual para cualquier otra unidad. Los pesos no se tocan en ningún momento.</p>
 </div>
-<aside>[AL LLEGAR · título y subtítulo] La red ya está entrenada: estos pesos son los de los autores de Pl@ntNet y no los tocamos en ningún momento. Lo que optimizamos no es la red, es la imagen de entrada. — [CLIC 1 · la imagen y la red] Partimos de una imagen completamente aleatoria, ruido puro, y la metemos por la entrada. La red la recorre entera. — [CLIC 2 · la medida] Y aquí está lo importante: no miramos la salida. Nos paramos en una capa, por ejemplo layer2, y en uno de sus canales, el 40, aunque valdría cualquier otro. Ese canal responde con un mapa, y la media de ese mapa es un número: ese número es el que queremos maximizar. — [CLIC 3 · la vuelta] ¿Y cómo lo subimos? Con el gradiente. Derivamos esa activación respecto a los píxeles, y eso nos dice en qué dirección mover cada uno para que el número suba. No vamos probando imágenes: la dirección se calcula. Cambiamos los píxeles y volvemos a empezar. Cada vuelta del ciclo es un paso, y damos 256. — [CLIC 4 · el pie] Al final queda esta imagen: la que más activa ese canal. Y por eso nos sirve para ver qué detecta esa unidad. — [SI VAS JUSTO DE TIEMPO] quita «La red la recorre entera». — [SI TE PREGUNTAN] «sin regularizar» esa imagen es ruido ininteligible que activa aún más: lo vemos en la siguiente.</aside>
+<aside>[AL LLEGAR · título y subtítulo] La red ya está entrenada: estos pesos son los de los autores de Pl@ntNet y no los tocamos en ningún momento. Lo que optimizamos no es la red, es la imagen de entrada. — [CLIC 1 · la imagen y la red] Partimos de una imagen completamente aleatoria, ruido puro, y la metemos por la entrada. La red la recorre entera. — [CLIC 2 · la medida] Y aquí está lo importante: no miramos la salida. Nos paramos en una capa, por ejemplo layer2, y en uno de sus canales, el 40, aunque valdría cualquier otro. Ese canal responde con un mapa, y la media de ese mapa es un número: ese número es el que queremos maximizar. — [CLIC 3 · la vuelta] ¿Y cómo lo subimos? Con el gradiente. Derivamos esa activación respecto a los píxeles, y eso nos dice en qué dirección mover cada uno para que el número suba. No vamos probando imágenes: la dirección se calcula. Cambiamos los píxeles y volvemos a empezar. Cada vuelta del ciclo es un paso, y damos 256. — [CLIC 4 · el pie] Al final queda esta imagen: la que más activa ese canal. Y por eso nos sirve para ver qué detecta esa unidad. — [SI VAS JUSTO DE TIEMPO] quita «La red la recorre entera». — [SI TE PREGUNTAN] «sin regularizar» esa imagen es ruido ininteligible que activa aún más: se ve en la diapositiva 4.</aside>
 </section>
 <section id="objetivos" class="gris" data-transition="fade">
 <div class="cabecera">
@@ -629,52 +733,20 @@ x-shape[kind="arrow-left"] { clip-path: polygon(100% 30%, 40% 30%, 40% 0, 0 50%,
 <p class="nota fragment" data-fragment-index="5">Las cuatro primeras sobre el canal 181 de layer3 (ResNet-18); la última, canales 181 y 23. En verde, la parte de la red que se maximiza.</p>
 <aside>[Al llegar: título.] Lo que se maximiza decide la pregunta. El cuadro de cada imagen marca en verde qué parte de la red entra en el objetivo. [Flecha: neurona.] Con una neurona, una sola posición del mapa, el patrón aparece una vez y solo donde llega su campo receptivo. [Flecha: canal.] Con el canal entero, el patrón se repite por toda la imagen. [Flecha: capa.] Con la capa entera, el DeepDream, la imagen amplifica todo lo que esa profundidad de la red ya ve. [Flecha: clase.] Con una clase, el logit de Lactuca serriola, la red dibuja lo que para ella es esa especie sin haber visto ninguna foto. [Flecha: varios canales.] Y sumando canales se ve cómo se combinan dos detectores.</aside>
 </section>
-<section id="regularizacion" class="oscura" data-transition="fade">
-<div class="cabecera">
-<p class="etiqueta entra" style="--i:0">POR QUÉ HAY QUE REGULARIZAR</p>
-<h2 class="titulo entra" style="--i:1">Qué pasa al quitar cada regularizador</h2>
-</div>
-<div class="columnas">
-<div class="col ref fragment" data-fragment-index="1">
-<h3>Con todo</h3>
-<figure><img src="img/canal.png" alt="Canal 181 de layer3 con toda la regularización"><span class="lupa" style="background-image:url(img/canal.png)"></span></figure>
-<div class="metricas">
-<p class="m">activación</p><p class="v">+5,01</p><p class="d ">—</p>
-<p class="m">aspereza</p><p class="v">0,160</p><p class="d ">—</p>
-</div>
-<p class="veredicto">La referencia: los dos puestos.</p>
-</div>
-<div class="col fragment" data-fragment-index="2">
-<h3>Sin robustez</h3>
-<figure><img src="img/sin_robustez.png" alt="Canal 181 de layer3 sin robustez a transformaciones"><span class="lupa" style="background-image:url(img/sin_robustez.png)"></span></figure>
-<div class="metricas">
-<p class="m">activación</p><p class="v">+6,98</p><p class="d bueno">▲ +39 %</p>
-<p class="m">aspereza</p><p class="v">0,241</p><p class="d malo">▲ +51 %</p>
-</div>
-<p class="veredicto">Más activación y peor imagen.</p>
-</div>
-<div class="col fragment" data-fragment-index="3">
-<h3>Sin Fourier <span class="propio">resultado propio</span></h3>
-<figure><img src="img/sin_fourier.png" alt="Canal 181 de layer3 optimizado directamente sobre los píxeles"><span class="lupa" style="background-image:url(img/sin_fourier.png)"></span></figure>
-<div class="metricas">
-<p class="m">activación</p><p class="v">+4,57</p><p class="d malo">▼ −9 %</p>
-<p class="m">aspereza</p><p class="v">0,207</p><p class="d malo">▲ +29 %</p>
-</div>
-<p class="veredicto">Menos activación y peor imagen.</p>
-</div>
-</div>
-<div class="fragment" data-fragment-index="4">
-<p class="cierre-reg">Quitar la robustez sube la activación un 39 %. Quitar Fourier la baja un 9 %. Los dos se quedan puestos.</p>
-<p class="nota">Lupa ×2; en las tres hace el mismo recorrido. Canal 181 de la etapa 3; 256 pasos, semilla 42, en CPU. Variación respecto a «Con todo».</p>
-</div>
-<aside>[AL LLEGAR · título] El optimizador busca el número más alto. Si lo dejamos suelto lo encuentra, y lo que sale es una imagen que no se entiende. Así que le ponemos dos estorbos. Aquí medimos cuánto cuesta cada uno. — [CLIC 1 · con todo] Esta es la referencia, con los dos puestos. La lupa amplía al doble y recorre la imagen entera, así que lo que veáis no es cosa de un recorte elegido a dedo. En las tres columnas hace el mismo recorrido, así que se pueden comparar. — [CLIC 2 · sin robustez] Quitamos la robustez. La activación sube un treinta y nueve por ciento, pero la aspereza sube un cincuenta y uno. Mirad la lupa: el mismo motivo, cubierto de grano. La robustez zarandea la imagen antes de meterla en la red, así que prohíbe los patrones que solo funcionan clavados en su sitio. Por eso cuesta puntuación. — [CLIC 3 · sin Fourier] Quitamos Fourier. Aquí baja la activación y encima empeora la imagen. Y es que Fourier no prohíbe nada: solo cambia las coordenadas sobre las que se busca. Por eso no cuesta nada, y sin él sale peor todo. Esto no está en el artículo. — [CLIC 4 · el cierre] Resumiendo: quitar la robustez sube la activación un treinta y nueve por ciento, quitar Fourier la baja un nueve. Los dos se quedan puestos, pero solo uno de los dos nos cuesta algo. — [SI PREGUNTAN POR QUÉ] el escalado por uno partido de efe reparte el paso del gradiente entre escalas; sin él el optimizador gasta el presupuesto en detalle fino que ni siquiera compra activación. — [SI PREGUNTAN SI VALE PARA TODAS LAS UNIDADES] no: está medido sobre una sola, el canal 181, y así se dice en el informe.</aside>
-</section>
 <section id="transformaciones" data-transition="fade">
 <div class="cabecera">
 <p class="etiqueta">CÓMO SE REGULARIZA</p>
 <h2 class="titulo">Qué le pasa a la imagen en cada paso</h2>
 </div>
-<div class="fila-t">
+<div class="premisa">
+<img src="img/sin_nada.png" alt="El canal 181 optimizado sin ninguna regularización: ruido de colores de alta frecuencia">
+<div>
+<h3>Sin nada de esto</h3>
+<p class="cifras"><span>activación</span><span>+7,21</span><span>aspereza</span><span>0,329</span></p>
+<p>La activación más alta de todas las pruebas. Y no se ve nada.</p>
+</div>
+</div>
+<div class="fila-t fragment" data-fragment-index="1">
 <h3 class="sub-t entra" style="--i:1">Robustez: una transformación aleatoria distinta en cada paso</h3>
 <div class="pipeline arriba">
 <div class="paso-t entra" style="--i:2">
@@ -713,7 +785,7 @@ x-shape[kind="arrow-left"] { clip-path: polygon(100% 30%, 40% 30%, 40% 0, 0 50%,
 </div>
 </div>
 </div>
-<div class="fila-t fragment" data-fragment-index="1">
+<div class="fila-t fragment" data-fragment-index="2">
 <h3 class="sub-t">Fourier: el optimizador mueve el espectro, no los píxeles</h3>
 <div class="pipeline">
 <div class="bloque-f entra" style="--i:10"><p class="simbolo">θ</p><p class="nota">coeficientes de Fourier</p></div>
@@ -734,8 +806,48 @@ x-shape[kind="arrow-left"] { clip-path: polygon(100% 30%, 40% 30%, 40% 0, 0 50%,
 </div>
 </div>
 </div>
-<p class="nota fragment" data-fragment-index="2">Además, penalizaciones opcionales en la pérdida (peso 0 por defecto): L1 · variación total · desenfoque.</p>
-<aside>[Al llegar: título y robustez, que se anima sola.] Así es la regularización por dentro. Arriba, la robustez: en cada paso, antes de entrar en la red, la imagen se rellena por reflexión, se desplaza hasta 16 píxeles, se escala entre 0,95 y 1,05, se gira entre menos 5 y 5 grados, se desplaza otra vez hasta 8 píxeles y se recorta al tamaño original. Los recuadros no paran de moverse a propósito: cada paso usa una transformación aleatoria distinta, así que un patrón que solo funciona en una posición exacta, que es lo que hace el ruido adversarial, no sobrevive. Los movimientos del dibujo están exagerados para que se vean. [Flecha: la cadena de Fourier.] Abajo, la parametrización: el optimizador no toca píxeles sino coeficientes de Fourier. Se escalan por 1/f para que las frecuencias bajas avancen antes que el detalle fino, se vuelven a la imagen, el color pasa de una base decorrelada a RGB y una sigmoide deja los valores entre 0 y 1. Al final de la cadena se ve formarse la imagen, de ruido a patrón. [Flecha: penalizaciones.] Las penalizaciones de frecuencia del artículo también están, pero con estas dos técnicas no hacen falta.</aside>
+<p class="nota fragment" data-fragment-index="3">Además, penalizaciones opcionales en la pérdida (peso 0 por defecto): L1 · variación total · desenfoque.</p>
+<aside>[AL LLEGAR · título y el ejemplo de la derecha] Antes de contar los métodos, mirad lo que sale sin ninguno: optimizando los píxeles directamente y sin transformaciones. Activación más siete coma dos uno, la más alta de todas las pruebas que hemos hecho, y la imagen no se parece a nada. Eso es el ruido adversarial: la red responde muchísimo a un patrón que para nosotros no significa nada. Las dos técnicas que vienen ahora están para evitar esto. — [CLIC 1 · la robustez] La robustez: en cada paso, antes de entrar en la red, la imagen se rellena por reflexión, se desplaza hasta 16 píxeles, se escala entre 0,95 y 1,05, se gira entre menos 5 y 5 grados, se desplaza otra vez hasta 8 píxeles y se recorta al tamaño original. Los recuadros no paran de moverse a propósito: cada paso usa una transformación aleatoria distinta, así que un patrón que solo funciona en una posición exacta, que es lo que hace el ruido adversarial, no sobrevive. Los movimientos del dibujo están exagerados para que se vean. — [CLIC 2 · la cadena de Fourier] La parametrización: el optimizador no toca píxeles sino coeficientes de Fourier. Se escalan por 1/f para que las frecuencias bajas avancen antes que el detalle fino, se vuelven a la imagen, el color pasa de una base decorrelada a RGB y una sigmoide deja los valores entre 0 y 1. Al final de la cadena se ve formarse la imagen, de ruido a patrón. — [CLIC 3 · penalizaciones] Las penalizaciones de frecuencia del artículo también están, pero con estas dos técnicas no hacen falta. — [SI PREGUNTAN POR EL EJEMPLO DE LA DERECHA] mismo canal, misma semilla y mismos 256 pasos que el resto: lo único que cambia es que no lleva ni robustez ni Fourier.</aside>
+</section>
+<section id="regularizacion" class="oscura" data-transition="fade">
+<div class="cabecera">
+<p class="etiqueta entra" style="--i:0">POR QUÉ HAY QUE REGULARIZAR</p>
+<h2 class="titulo entra" style="--i:1">Qué pasa al quitar cada regularizador</h2>
+</div>
+<div class="columnas">
+<div class="col ref fragment" data-fragment-index="1">
+<h3>Con todo</h3>
+<figure><img src="img/canal.png" alt="Canal 181 de layer3 con toda la regularización"><span class="lupa" style="background-image:url(img/canal.png)"></span></figure>
+<div class="metricas">
+<p class="m">activación</p><p class="v">+5,01</p><p class="d ">—</p>
+<p class="m">aspereza</p><p class="v">0,160</p><p class="d ">—</p>
+</div>
+<p class="veredicto">La referencia: los dos puestos.</p>
+</div>
+<div class="col fragment" data-fragment-index="2">
+<h3>Sin robustez</h3>
+<figure><img src="img/sin_robustez.png" alt="Canal 181 de layer3 sin robustez a transformaciones"><span class="lupa" style="background-image:url(img/sin_robustez.png)"></span></figure>
+<div class="metricas">
+<p class="m">activación</p><p class="v">+6,98</p><p class="d bueno">▲ +39 %</p>
+<p class="m">aspereza</p><p class="v">0,241</p><p class="d malo">▲ +51 %</p>
+</div>
+<p class="veredicto">Más activación y peor imagen.</p>
+</div>
+<div class="col fragment" data-fragment-index="3">
+<h3>Sin Fourier <span class="propio">resultado propio</span></h3>
+<figure><img src="img/sin_fourier.png" alt="Canal 181 de layer3 optimizado directamente sobre los píxeles"><span class="lupa" style="background-image:url(img/sin_fourier.png)"></span></figure>
+<div class="metricas">
+<p class="m">activación</p><p class="v">+4,57</p><p class="d malo">▼ −9 %</p>
+<p class="m">aspereza</p><p class="v">0,207</p><p class="d malo">▲ +29 %</p>
+</div>
+<p class="veredicto">Menos activación y peor imagen.</p>
+</div>
+</div>
+<div class="fragment" data-fragment-index="4">
+<p class="cierre-reg">Quitar la robustez sube la activación un 39 %. Quitar Fourier la baja un 9 %. Los dos se quedan puestos.</p>
+<p class="nota">Lupa ×2; en las tres hace el mismo recorrido. Canal 181 de la etapa 3; 256 pasos, semilla 42, en CPU. Variación respecto a «Con todo».</p>
+</div>
+<aside>[AL LLEGAR · título] Acabamos de ver los dos métodos. Aquí los quitamos de uno en uno para medir cuánto aporta cada uno. — [CLIC 1 · con todo] Esta es la referencia, con los dos puestos. La lupa amplía al doble y recorre la imagen entera, así que lo que veáis no es cosa de un recorte elegido a dedo. En las tres columnas hace el mismo recorrido, así que se pueden comparar. — [CLIC 2 · sin robustez] Quitamos la robustez. La activación sube un treinta y nueve por ciento, pero la aspereza sube un cincuenta y uno. Mirad la lupa: el mismo motivo, cubierto de grano. La robustez zarandea la imagen antes de meterla en la red, así que prohíbe los patrones que solo funcionan clavados en su sitio. Por eso cuesta puntuación. — [CLIC 3 · sin Fourier] Quitamos Fourier. Aquí baja la activación y encima empeora la imagen. Y es que Fourier no prohíbe nada: solo cambia las coordenadas sobre las que se busca. Por eso no cuesta nada, y sin él sale peor todo. Esto no está en el artículo. — [CLIC 4 · el cierre] Resumiendo: quitar la robustez sube la activación un treinta y nueve por ciento, quitar Fourier la baja un nueve. Los dos se quedan puestos, pero solo uno de los dos nos cuesta algo. — [SI PREGUNTAN POR QUÉ] el escalado por uno partido de efe reparte el paso del gradiente entre escalas; sin él el optimizador gasta el presupuesto en detalle fino que ni siquiera compra activación. — [SI PREGUNTAN SI VALE PARA TODAS LAS UNIDADES] no: está medido sobre una sola, el canal 181, y así se dice en el informe.</aside>
 </section>
 <section id="app-red" data-transition="fade">
 <div class="cabecera">
@@ -793,17 +905,41 @@ x-shape[kind="arrow-left"] { clip-path: polygon(100% 30%, 40% 30%, 40% 0, 0 50%,
 </div>
 <div class="app">
 <div class="capturas">
+<div class="lente7">
+<img class="tira7" src="img/app_mandos.png" alt="La seccion de parametros de la aplicacion: optimizacion, penalizadores de frecuencia, robustez y preconditioning, con el deslizador de atenuacion de frecuencias abierto">
 <img class="entra" style="--i:1;width:1120px;height:619px" src="img/app_optim.png" alt="Captura de la aplicación: mapa del canal 40 sobre la foto, cuatro capturas de la optimización en los pasos 64, 128, 192 y 256, y las gráficas de activación, aspereza y cambio por paso">
+<div class="mandos7 fragment" data-fragment-index="5">
+<div class="tapa7"></div>
+<div class="tapa-res"></div>
+<div class="resumen7"><span class="anim-paso" style="animation-name:mando-0">0.00</span><span class="anim-paso" style="animation-name:mando-1">0.50</span><span class="anim-paso" style="animation-name:mando-2">1.00</span><span class="anim-paso" style="animation-name:mando-3">2.00</span></div>
+<div class="pista7"><i class="relleno7"></i><i class="pomo7"></i></div>
+<div class="valor7"><span class="anim-paso" style="animation-name:mando-0;left:0%">0.00</span><span class="anim-paso" style="animation-name:mando-1;left:25%">0.50</span><span class="anim-paso" style="animation-name:mando-2;left:50%">1.00</span><span class="anim-paso" style="animation-name:mando-3;left:100%">2.00</span></div>
+<div class="final7">
+<img class="anim-paso" style="animation-name:mando-0" src="img/decay_00.png" alt="Resultado con atenuacion 0,00">
+<img class="anim-paso" style="animation-name:mando-1" src="img/decay_05.png" alt="Resultado con atenuacion 0,50">
+<img class="anim-paso" style="animation-name:mando-2" src="img/decay_10.png" alt="Resultado con atenuacion 1,00">
+<img class="anim-paso" style="animation-name:mando-3" src="img/decay_20.png" alt="Resultado con atenuacion 2,00">
+</div>
+</div>
+</div>
+<div class="focos7">
+<div class="velo fragment" data-fragment-index="1" style="clip-path: path(evenodd, 'M0 0H1120V619H0Z M0 0H1120V341H0Z')"></div>
+<div class="foco fragment" data-fragment-index="1" style="left:0;top:0;width:1120px;height:341px"></div>
+<div class="velo fragment" data-fragment-index="2" style="clip-path: path(evenodd, 'M0 0H1120V619H0Z M13 401H1116V619H13Z')"></div>
+<div class="foco fragment" data-fragment-index="2" style="left:13px;top:401px;width:1103px;height:214px"></div>
+<div class="velo fragment" data-fragment-index="3" style="clip-path: path(evenodd, 'M0 0H1120V619H0Z M0 280H1120V339H0Z')"></div>
+<div class="foco fragment" data-fragment-index="3" style="left:0;top:280px;width:1120px;height:59px"></div>
+</div>
 </div>
 <div class="puntos">
 <div class="punto fragment" data-fragment-index="1"><p class="n-punto">1</p><div class="cuerpo"><h3>Paso a paso</h3><p class="nota">Capturas al 25, 50, 75 y 100 % de los pasos</p></div></div>
 <div class="punto fragment" data-fragment-index="2"><p class="n-punto">2</p><div class="cuerpo"><h3>Métricas en vivo</h3><p class="nota">Activación frente a la foto, aspereza y cambio por paso</p></div></div>
-<div class="punto fragment" data-fragment-index="3"><p class="n-punto">3</p><div class="cuerpo"><h3>Los mandos del artículo</h3><p class="nota">Robustez, Fourier, penalizaciones · CPU o GPU · registro en W&amp;B</p></div></div>
+<div class="punto fragment" data-fragment-index="3"><p class="n-punto">3</p><div class="cuerpo"><h3>Corre de verdad</h3><p class="nota">Generar lanza la optimización en el servidor · CPU o GPU · registro en W&amp;B</p></div></div>
+<div class="punto fragment" data-fragment-index="4"><p class="n-punto">4</p><div class="cuerpo"><h3>Los mandos del artículo</h3><p class="nota">Pasos, learning rate, semilla, L1, variación total, desenfoque, robustez y Fourier</p></div></div>
+<div class="punto fragment" data-fragment-index="5"><p class="n-punto">5</p><div class="cuerpo"><h3>Y qué pasa al moverlos</h3><p class="nota">La atenuación de frecuencias, de 0 a 2, con la imagen final cambiando</p></div></div>
 </div>
 </div>
-<div class="foco fragment" data-fragment-index="1" style="left:385px;top:285px;width:861px;height:270px"></div>
-<div class="foco fragment" data-fragment-index="2" style="left:139px;top:692px;width:1107px;height:221px"></div>
-<aside>También con clics. Con el objetivo elegido se pulsa Generar y la optimización corre de verdad en el servidor. Uno: arriba, cuatro capturas repartidas entre los pasos que se pidan, con la barra de progreso encima. Dos: abajo, las métricas en tiempo real: la activación, con una línea que marca cuánto la activa la foto real; la aspereza, que es la que suben o bajan los regularizadores; y el cambio por paso, que dice si ya ha convergido. Tres: todos los mandos de las figuras interactivas del artículo están en la página, además de elegir CPU o GPU y registrar el run en Weights and Biases.</aside>
+<aside>[AL LLEGAR] Esta es la otra pantalla: la de lanzar una optimización y verla converger. — [CLIC 1 · se acerca a las capturas] Arriba, cuatro capturas repartidas entre los pasos que se pidan, con la barra de progreso encima: se ve cómo va saliendo el patrón. — [CLIC 2 · se alejan y se destacan las gráficas] Abajo, las métricas en tiempo real: la activación, con una línea gris que marca cuánto la activa la foto real; la aspereza, que es la que suben o bajan los regularizadores; y el cambio por paso, que dice si ya ha convergido. — [CLIC 3 · se acerca al botón] Y esto corre de verdad en el servidor: se elige CPU o GPU y el run queda registrado en Weights and Biases. — [CLIC 4 · sube a los mandos] Subimos por la misma página: justo encima de las capturas está la sección de parámetros, con todos los mandos de las figuras interactivas del artículo. Arriba, la optimización: pasos, learning rate y semilla. Luego los tres penalizadores de frecuencia, que van a cero. Después la robustez, con el jitter de dieciséis píxeles, la rotación de cinco grados y la escala de cero coma cero cinco, que son los del artículo. Y abajo el preconditioning. Todos arrancan con el valor de configs barra feature_viz.yaml. — [CLIC 5 · uno de ellos moviéndose] Nos quedamos con uno: la atenuación de frecuencias, decay_power, el exponente del uno partido de efe. A cero no hay preconditioning y la imagen se queda a medias; a dos se pasa de suave y revienta de color; el valor por defecto, uno, es el que más activa. La imagen del paso 256 cambia con el mando, y las cuatro son ejecuciones reales. — [SI PREGUNTAN POR LAS CIFRAS] canal 40 de layer2.1.conv2, 256 pasos, semilla 42, lo único que cambia entre las cuatro es decay_power.</aside>
 </section>
 <section id="preguntas" class="oscura cierre" data-transition="fade">
 <p class="etiqueta entra" style="--i:0">FEATURE VISUALIZATION · PL@NTNET-300K</p>
