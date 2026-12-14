@@ -284,7 +284,13 @@ section.gris { background: var(--claro2); }
              box-shadow: 0 8px 28px rgba(0,0,0,.5);
              background-repeat: no-repeat; background-origin: border-box;
              background-size: 880px 880px; image-rendering: pixelated;
-             animation: pasear-lupa 14s linear infinite; }
+             animation: pasear-lupa 14s linear infinite;
+             opacity: 0; animation-play-state: paused; transition: opacity 300ms ease; }
+/* Solo una lupa a la vez: la de la columna de la que se esta hablando. Al pausarla
+   cuando deja de ser la actual, cada columna empieza su recorrido desde el principio,
+   asi que las tres acaban recorriendo lo mismo. En el cierre se queda la ultima. */
+.col.current-fragment .lupa,
+.columnas:not(:has(.col.current-fragment)) .col:last-child .lupa { opacity: 1; animation-play-state: running; }
 .col.ref figure img { box-shadow: 0 0 0 4px var(--verde-claro); }
 .metricas { display: grid; grid-template-columns: auto auto 1fr; gap: 6px 18px; align-items: baseline; }
 .metricas p { margin: 0; font-family: 'Source Code Pro', 'Courier New', monospace; font-size: 24px; }
@@ -659,9 +665,9 @@ x-shape[kind="arrow-left"] { clip-path: polygon(100% 30%, 40% 30%, 40% 0, 0 50%,
 </div>
 <div class="fragment" data-fragment-index="4">
 <p class="cierre-reg">Quitar la robustez sube la activación un 39 %. Quitar Fourier la baja un 9 %. Los dos se quedan puestos.</p>
-<p class="nota">Lupa ×2, por el mismo sitio en las tres. Canal 181 de la etapa 3; 256 pasos, semilla 42, en CPU. Variación respecto a «Con todo».</p>
+<p class="nota">Lupa ×2; en las tres hace el mismo recorrido. Canal 181 de la etapa 3; 256 pasos, semilla 42, en CPU. Variación respecto a «Con todo».</p>
 </div>
-<aside>[AL LLEGAR · título] El optimizador busca el número más alto. Si lo dejamos suelto lo encuentra, y lo que sale es una imagen que no se entiende. Así que le ponemos dos estorbos. Aquí medimos cuánto cuesta cada uno. — [CLIC 1 · con todo] Esta es la referencia, con los dos puestos. La lupa amplía al doble y va por el mismo sitio en las tres columnas a la vez, así que siempre estáis comparando el mismo trozo; y como no para, se ve que lo que sale no es cosa de un recorte elegido a dedo. — [CLIC 2 · sin robustez] Quitamos la robustez. La activación sube un treinta y nueve por ciento, pero la aspereza sube un cincuenta y uno. Mirad la lupa: el mismo motivo, cubierto de grano. La robustez zarandea la imagen antes de meterla en la red, así que prohíbe los patrones que solo funcionan clavados en su sitio. Por eso cuesta puntuación. — [CLIC 3 · sin Fourier] Quitamos Fourier. Aquí baja la activación y encima empeora la imagen. Y es que Fourier no prohíbe nada: solo cambia las coordenadas sobre las que se busca. Por eso no cuesta nada, y sin él sale peor todo. Esto no está en el artículo. — [CLIC 4 · el cierre] Resumiendo: quitar la robustez sube la activación un treinta y nueve por ciento, quitar Fourier la baja un nueve. Los dos se quedan puestos, pero solo uno de los dos nos cuesta algo. — [SI PREGUNTAN POR QUÉ] el escalado por uno partido de efe reparte el paso del gradiente entre escalas; sin él el optimizador gasta el presupuesto en detalle fino que ni siquiera compra activación. — [SI PREGUNTAN SI VALE PARA TODAS LAS UNIDADES] no: está medido sobre una sola, el canal 181, y así se dice en el informe.</aside>
+<aside>[AL LLEGAR · título] El optimizador busca el número más alto. Si lo dejamos suelto lo encuentra, y lo que sale es una imagen que no se entiende. Así que le ponemos dos estorbos. Aquí medimos cuánto cuesta cada uno. — [CLIC 1 · con todo] Esta es la referencia, con los dos puestos. La lupa amplía al doble y recorre la imagen entera, así que lo que veáis no es cosa de un recorte elegido a dedo. En las tres columnas hace el mismo recorrido, y solo se enciende la de la columna de la que estoy hablando. — [CLIC 2 · sin robustez] Quitamos la robustez. La activación sube un treinta y nueve por ciento, pero la aspereza sube un cincuenta y uno. Mirad la lupa: el mismo motivo, cubierto de grano. La robustez zarandea la imagen antes de meterla en la red, así que prohíbe los patrones que solo funcionan clavados en su sitio. Por eso cuesta puntuación. — [CLIC 3 · sin Fourier] Quitamos Fourier. Aquí baja la activación y encima empeora la imagen. Y es que Fourier no prohíbe nada: solo cambia las coordenadas sobre las que se busca. Por eso no cuesta nada, y sin él sale peor todo. Esto no está en el artículo. — [CLIC 4 · el cierre] Resumiendo: quitar la robustez sube la activación un treinta y nueve por ciento, quitar Fourier la baja un nueve. Los dos se quedan puestos, pero solo uno de los dos nos cuesta algo. — [SI PREGUNTAN POR QUÉ] el escalado por uno partido de efe reparte el paso del gradiente entre escalas; sin él el optimizador gasta el presupuesto en detalle fino que ni siquiera compra activación. — [SI PREGUNTAN SI VALE PARA TODAS LAS UNIDADES] no: está medido sobre una sola, el canal 181, y así se dice en el informe.</aside>
 </section>
 <section id="transformaciones" data-transition="fade">
 <div class="cabecera">
