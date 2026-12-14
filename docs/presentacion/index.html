@@ -134,6 +134,101 @@ section.gris { background: var(--claro2); }
 .foco.fragment.visible { opacity: 0; }
 .foco.fragment.current-fragment { opacity: 1; }
 #app-red .foco.fragment.current-fragment { transition: opacity 400ms ease 550ms; }
+/* --- Paso 4: alguien recorre el mapa con el raton y el campo receptivo le sigue.
+   Reproduce lo que hace la aplicacion (app.js): la celda bajo el puntero se marca,
+   el rotulo dice su fila y su columna, y la ventana de 99x99 px se mueve sobre la
+   foto dejando el resto en penumbra. Seis posiciones, 1,75 s cada una. */
+#app-red .anim { position: absolute; }
+#app-red .anim.fragment { opacity: 0; transform: none; transition: opacity 300ms ease; }
+#app-red .anim.fragment.visible { opacity: 0; }
+#app-red .anim.fragment.current-fragment { opacity: 1; transition: opacity 400ms ease 550ms; }
+#app-red .celda-viva { width: 15.1px; height: 15.1px;
+                       box-shadow: 0 0 0 3px var(--verde-claro), 0 0 17px rgba(62,189,157,.9);
+                       animation: recorrer-celda 10.5s steps(1, end) infinite; }
+#app-red .puntero { width: 26px; height: 34px; margin: 5px 0 0 5px;
+                    animation: recorrer-puntero 10.5s cubic-bezier(.45,0,.2,1) infinite; }
+#app-red .rotulo-pos { left: 585.6px; top: 145.9px; width: 300px; height: 30px; }
+#app-red .rotulo-pos span { position: absolute; left: 0; top: 0; white-space: nowrap;
+                            font-size: 24px; font-weight: 600; color: var(--texto-osc);
+                            animation-duration: 10.5s; animation-timing-function: steps(1, end);
+                            animation-iteration-count: infinite; }
+#app-red .ventana { left: 587.3px; top: 197.7px; width: 269.1px; height: 269.1px;
+                    overflow: hidden; border-radius: 4px; }
+#app-red .ventana .sombra { position: absolute; inset: 0; background: rgba(20,21,19,.62); }
+#app-red .rf { position: absolute; box-sizing: border-box; border: 3px solid var(--verde-claro);
+               border-radius: 3px; background-image: url(img/app_neurona_limpia.png);
+               background-repeat: no-repeat; background-origin: border-box;
+               background-size: 2156.0px 658.5px;
+               animation: recorrer-rf 10.5s ease infinite; }
+@keyframes recorrer-celda {
+    0.000% { left:215.8px;top:237.4px }
+   16.667% { left:306.4px;top:282.7px }
+   33.333% { left:336.6px;top:358.2px }
+   50.000% { left:427.2px;top:388.4px }
+   66.667% { left:381.9px;top:463.9px }
+   83.333% { left:487.6px;top:448.8px }
+  100.000% { left:215.8px;top:237.4px }
+}
+@keyframes recorrer-puntero {
+    0.000% { left:215.8px;top:237.4px }
+    8.667% { left:215.8px;top:237.4px }
+   16.667% { left:306.4px;top:282.7px }
+   25.333% { left:306.4px;top:282.7px }
+   33.333% { left:336.6px;top:358.2px }
+   42.000% { left:336.6px;top:358.2px }
+   50.000% { left:427.2px;top:388.4px }
+   58.667% { left:427.2px;top:388.4px }
+   66.667% { left:381.9px;top:463.9px }
+   75.333% { left:381.9px;top:463.9px }
+   83.333% { left:487.6px;top:448.8px }
+   92.000% { left:487.6px;top:448.8px }
+  100.000% { left:215.8px;top:237.4px }
+}
+@keyframes recorrer-rf {
+    0.000% { left:171.8px;width:97.3px;top:133.3px;height:118.9px;background-position:-1228.1px -328.9px }
+    1.905% { left:0.0px;width:117.7px;top:0.0px;height:117.7px;background-position:-1056.3px -195.5px }
+   16.667% { left:0.0px;width:117.7px;top:0.0px;height:117.7px;background-position:-1056.3px -195.5px }
+   18.572% { left:56.5px;width:118.9px;top:27.6px;height:118.9px;background-position:-1112.7px -223.2px }
+   33.333% { left:56.5px;width:118.9px;top:27.6px;height:118.9px;background-position:-1112.7px -223.2px }
+   35.238% { left:75.7px;width:118.9px;top:75.7px;height:118.9px;background-position:-1132.0px -271.2px }
+   50.000% { left:75.7px;width:118.9px;top:75.7px;height:118.9px;background-position:-1132.0px -271.2px }
+   51.905% { left:133.3px;width:118.9px;top:94.9px;height:118.9px;background-position:-1189.6px -290.4px }
+   66.667% { left:133.3px;width:118.9px;top:94.9px;height:118.9px;background-position:-1189.6px -290.4px }
+   68.572% { left:104.5px;width:118.9px;top:142.9px;height:118.9px;background-position:-1160.8px -338.5px }
+   83.333% { left:104.5px;width:118.9px;top:142.9px;height:118.9px;background-position:-1160.8px -338.5px }
+   85.238% { left:171.8px;width:97.3px;top:133.3px;height:118.9px;background-position:-1228.1px -328.9px }
+  100.000% { left:171.8px;width:97.3px;top:133.3px;height:118.9px;background-position:-1228.1px -328.9px }
+}
+@keyframes etiqueta-0 {
+    0.000% { opacity: 0 }
+    0.000% { opacity: 1 }
+   16.667% { opacity: 0 }
+}
+@keyframes etiqueta-1 {
+    0.000% { opacity: 0 }
+   16.667% { opacity: 1 }
+   33.333% { opacity: 0 }
+}
+@keyframes etiqueta-2 {
+    0.000% { opacity: 0 }
+   33.333% { opacity: 1 }
+   50.000% { opacity: 0 }
+}
+@keyframes etiqueta-3 {
+    0.000% { opacity: 0 }
+   50.000% { opacity: 1 }
+   66.667% { opacity: 0 }
+}
+@keyframes etiqueta-4 {
+    0.000% { opacity: 0 }
+   66.667% { opacity: 1 }
+   83.333% { opacity: 0 }
+}
+@keyframes etiqueta-5 {
+    0.000% { opacity: 0 }
+   83.333% { opacity: 1 }
+  100.000% { opacity: 0 }
+}
 .rotulo-pantalla { position: absolute; right: 12px; padding: 4px 14px; border-radius: 14px;
                    background: rgba(20,21,19,.78); color: var(--texto-osc); font-size: 20px;
                    font-family: 'Source Code Pro', 'Courier New', monospace; }
@@ -175,29 +270,59 @@ section.gris { background: var(--claro2); }
 .tarjeta .nota { color: var(--suave); }
 
 /* ---------- regularizacion ---------- */
-/* Tres columnas: la referencia y las dos ablaciones. Cada una lleva la imagen
-   entera, un recorte ampliado del mismo cuadrante (ahi se ve el grano, que es
-   lo que mide la aspereza) y sus dos metricas con la variacion. */
-.columnas { display: flex; gap: 52px; align-items: stretch; }
-.col { width: 520px; display: flex; flex-direction: column; gap: 14px; }
+/* Tres columnas: la referencia y las dos ablaciones. Una sola imagen por
+   columna con una lupa que la recorre a x2. Las tres lupas van sincronizadas,
+   asi que en todo momento se compara el mismo trozo de las tres imagenes, y de
+   paso se ve que el grano no es cosa de un recorte elegido a mano. */
+.columnas { display: flex; gap: 172px; align-items: stretch; }
+.col { width: 440px; display: flex; flex-direction: column; gap: 16px; }
 .col h3 { margin: 0; font-size: 30px; font-weight: 700; color: var(--texto-osc); }
-.col .par-img { display: flex; gap: 8px; }
-.col figure { margin: 0; display: flex; flex-direction: column; gap: 6px; width: 254px; }
-.col figure img { width: 254px; height: 232px; object-fit: cover; border-radius: 6px; display: block; }
-.col figure img.det { image-rendering: pixelated; }
-.col figcaption { font-size: 20px; color: var(--suave-osc); font-family: 'Source Code Pro', 'Courier New', monospace; }
+.col figure { margin: 0; position: relative; width: 440px; height: 440px; }
+.col figure img { width: 440px; height: 440px; display: block; border-radius: 6px; }
+.col .lupa { position: absolute; width: 210px; height: 210px; box-sizing: border-box;
+             border: 3px solid var(--claro); border-radius: 10px;
+             box-shadow: 0 8px 28px rgba(0,0,0,.5);
+             background-repeat: no-repeat; background-origin: border-box;
+             background-size: 880px 880px; image-rendering: pixelated;
+             animation: pasear-lupa 14s linear infinite; }
 .col.ref figure img { box-shadow: 0 0 0 4px var(--verde-claro); }
-.metricas { display: grid; grid-template-columns: auto auto 1fr; gap: 6px 20px; align-items: baseline; }
-.metricas p { margin: 0; font-family: 'Source Code Pro', 'Courier New', monospace; font-size: 25px; }
+.metricas { display: grid; grid-template-columns: auto auto 1fr; gap: 6px 18px; align-items: baseline; }
+.metricas p { margin: 0; font-family: 'Source Code Pro', 'Courier New', monospace; font-size: 24px; }
 .metricas .m { color: var(--suave-osc); }
 .metricas .v { color: var(--texto-osc); font-weight: 600; }
 .metricas .d { font-weight: 600; text-align: right; }
 .metricas .bueno { color: var(--verde-claro); }
 .metricas .malo { color: var(--naranja); }
-.veredicto { margin: 0; font-size: 25px; line-height: 1.35; color: var(--texto-osc); }
-.veredicto b { color: var(--texto-osc); }
+.veredicto { margin: 0; font-size: 26px; line-height: 1.35; color: var(--texto-osc); }
 .col h3 .propio { font-size: 20px; font-weight: 600; color: var(--naranja); border: 2px solid var(--naranja); border-radius: 20px; padding: 2px 12px; margin-left: 10px; vertical-align: middle; }
 .cierre-reg { margin: 0; font-size: 30px; font-weight: 600; line-height: 1.35; color: var(--texto-osc); }
+@keyframes pasear-lupa {
+    0.000% { left:115.0px;top:15.0px;background-position:-335.0px -135.0px }
+    4.167% { left:140.9px;top:18.4px;background-position:-386.8px -141.8px }
+    8.333% { left:165.0px;top:28.4px;background-position:-435.0px -161.8px }
+   12.500% { left:185.7px;top:44.3px;background-position:-476.4px -193.6px }
+   16.667% { left:201.6px;top:65.0px;background-position:-508.2px -235.0px }
+   20.833% { left:211.6px;top:89.1px;background-position:-528.2px -283.2px }
+   25.000% { left:215.0px;top:115.0px;background-position:-535.0px -335.0px }
+   29.167% { left:211.6px;top:140.9px;background-position:-528.2px -386.8px }
+   33.333% { left:201.6px;top:165.0px;background-position:-508.2px -435.0px }
+   37.500% { left:185.7px;top:185.7px;background-position:-476.4px -476.4px }
+   41.667% { left:165.0px;top:201.6px;background-position:-435.0px -508.2px }
+   45.833% { left:140.9px;top:211.6px;background-position:-386.8px -528.2px }
+   50.000% { left:115.0px;top:215.0px;background-position:-335.0px -535.0px }
+   54.167% { left:89.1px;top:211.6px;background-position:-283.2px -528.2px }
+   58.333% { left:65.0px;top:201.6px;background-position:-235.0px -508.2px }
+   62.500% { left:44.3px;top:185.7px;background-position:-193.6px -476.4px }
+   66.667% { left:28.4px;top:165.0px;background-position:-161.8px -435.0px }
+   70.833% { left:18.4px;top:140.9px;background-position:-141.8px -386.8px }
+   75.000% { left:15.0px;top:115.0px;background-position:-135.0px -335.0px }
+   79.167% { left:18.4px;top:89.1px;background-position:-141.8px -283.2px }
+   83.333% { left:28.4px;top:65.0px;background-position:-161.8px -235.0px }
+   87.500% { left:44.3px;top:44.3px;background-position:-193.6px -193.6px }
+   91.667% { left:65.0px;top:28.4px;background-position:-235.0px -161.8px }
+   95.833% { left:89.1px;top:18.4px;background-position:-283.2px -141.8px }
+  100.000% { left:115.0px;top:15.0px;background-position:-335.0px -135.0px }
+}
 
 /* ---------- transformaciones ---------- */
 .fila-t { display: flex; flex-direction: column; gap: 20px; }
@@ -281,6 +406,7 @@ x-shape[kind="arrow-left"] { clip-path: polygon(100% 30%, 40% 30%, 40% 0, 0 50%,
   #idea .r-sub   { font-family: 'Source Sans 3',Arial,sans-serif; font-size: 24px; fill: #5f605a; }
   #idea .r-num   { font-family: 'Source Sans 3',Arial,sans-serif; font-size: 23px; font-weight: 700; fill: #0f6f5c; }
   #idea .r-num-on{ font-family: 'Source Sans 3',Arial,sans-serif; font-size: 23px; font-weight: 700; fill: #fbfbf9; }
+  #idea .r-pie2  { font-family: 'Source Code Pro','Courier New',monospace; font-size: 18px; fill: #5f605a; }
   #idea .r-eje   { font-family: 'Source Code Pro','Courier New',monospace; font-size: 20px; fill: #5f605a; }
   #idea .r-grad  { font-family: 'Source Sans 3',Arial,sans-serif; font-size: 26px; font-weight: 600; fill: #0f6f5c; }
 </style>
@@ -337,7 +463,7 @@ x-shape[kind="arrow-left"] { clip-path: polygon(100% 30%, 40% 30%, 40% 0, 0 50%,
 <g class="fragment" data-fragment-index="2">
   <path d="M585,268 V340 H1360 V302" fill="none" stroke="#0f6f5c" stroke-width="4"/>
   <polygon points="1348,304 1360,284 1372,304" fill="#0f6f5c"/>
-  <text x="606" y="330" class="r-toma">se mide aquí · layer2, canal 40</text>
+  <text x="606" y="330" class="r-toma">se mide aquí · p. ej. layer2, canal 40</text>
   <g>
     <circle cx="549" cy="316" r="19" fill="#fbfbf9" stroke="#0f6f5c" stroke-width="3"/>
     <circle cx="549" cy="316" r="19" fill="#0f6f5c" opacity="0"><animate attributeName="opacity" dur="4.8s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.26;0.50;1" values="0;1;0;0"/></circle>
@@ -355,21 +481,66 @@ x-shape[kind="arrow-left"] { clip-path: polygon(100% 30%, 40% 30%, 40% 0, 0 50%,
     <animate attributeName="stroke-width" dur="4.8s" repeatCount="indefinite"
              keyTimes="0;0.46;0.52;0.84;0.90;1" values="3;3;7;7;3;3"/>
   </rect>
-  <text x="1092" y="82" class="r-max">Maximizar</text>
-  <text x="1092" y="116" class="r-sub">la activación de ese canal, paso a paso</text>
-  <line x1="1180" y1="251" x2="1590" y2="251" stroke="#dddcd3" stroke-width="2"/>
-  <rect x="1200" y="232" width="70" height="18" rx="3" fill="#0f6f5c" opacity="0.16"/>
-  <rect x="1200" y="232" width="70" height="18" rx="3" fill="#0f6f5c"><animate attributeName="opacity" dur="19.2s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.21875;0.46875;0.71875;0.96875;1" values="1;0;0;0;1;1"/></rect>
-  <text x="1235" y="277" class="r-eje" text-anchor="middle">1</text>
-  <rect x="1300" y="193" width="70" height="57" rx="3" fill="#0f6f5c" opacity="0.16"/>
-  <rect x="1300" y="193" width="70" height="57" rx="3" fill="#0f6f5c"><animate attributeName="opacity" dur="19.2s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.21875;0.46875;0.71875;0.96875;1" values="0;1;0;0;0;0"/></rect>
-  <text x="1335" y="277" class="r-eje" text-anchor="middle">16</text>
-  <rect x="1400" y="169" width="70" height="81" rx="3" fill="#0f6f5c" opacity="0.16"/>
-  <rect x="1400" y="169" width="70" height="81" rx="3" fill="#0f6f5c"><animate attributeName="opacity" dur="19.2s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.21875;0.46875;0.71875;0.96875;1" values="0;0;1;0;0;0"/></rect>
-  <text x="1435" y="277" class="r-eje" text-anchor="middle">64</text>
-  <rect x="1500" y="140" width="70" height="110" rx="3" fill="#0f6f5c" opacity="0.16"/>
-  <rect x="1500" y="140" width="70" height="110" rx="3" fill="#0f6f5c"><animate attributeName="opacity" dur="19.2s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.21875;0.46875;0.71875;0.96875;1" values="0;0;0;1;0;0"/></rect>
-  <text x="1535" y="277" class="r-eje" text-anchor="middle">256</text>
+  <text x="1092" y="74" class="r-max">Maximizar</text>
+  <text x="1092" y="106" class="r-sub">cuánto se enciende ese canal entero</text>
+  <!-- el mapa del canal se va encendiendo vuelta a vuelta -->
+  <g>
+    <rect x="1092" y="134" width="17" height="17" rx="2" fill="#0f6f5c" opacity="0.1"/>
+    <rect x="1111" y="134" width="17" height="17" rx="2" fill="#0f6f5c" opacity="0.2"/>
+    <rect x="1130" y="134" width="17" height="17" rx="2" fill="#0f6f5c" opacity="0.3"/>
+    <rect x="1149" y="134" width="17" height="17" rx="2" fill="#0f6f5c" opacity="0.2"/>
+    <rect x="1168" y="134" width="17" height="17" rx="2" fill="#0f6f5c" opacity="0.1"/>
+    <rect x="1187" y="134" width="17" height="17" rx="2" fill="#0f6f5c" opacity="0.05"/>
+    <rect x="1092" y="153" width="17" height="17" rx="2" fill="#0f6f5c" opacity="0.2"/>
+    <rect x="1111" y="153" width="17" height="17" rx="2" fill="#0f6f5c" opacity="0.5"/>
+    <rect x="1130" y="153" width="17" height="17" rx="2" fill="#0f6f5c" opacity="0.7"/>
+    <rect x="1149" y="153" width="17" height="17" rx="2" fill="#0f6f5c" opacity="0.5"/>
+    <rect x="1168" y="153" width="17" height="17" rx="2" fill="#0f6f5c" opacity="0.2"/>
+    <rect x="1187" y="153" width="17" height="17" rx="2" fill="#0f6f5c" opacity="0.1"/>
+    <rect x="1092" y="172" width="17" height="17" rx="2" fill="#0f6f5c" opacity="0.3"/>
+    <rect x="1111" y="172" width="17" height="17" rx="2" fill="#0f6f5c" opacity="0.7"/>
+    <rect x="1130" y="172" width="17" height="17" rx="2" fill="#0f6f5c" opacity="1.0"/>
+    <rect x="1149" y="172" width="17" height="17" rx="2" fill="#0f6f5c" opacity="0.8"/>
+    <rect x="1168" y="172" width="17" height="17" rx="2" fill="#0f6f5c" opacity="0.3"/>
+    <rect x="1187" y="172" width="17" height="17" rx="2" fill="#0f6f5c" opacity="0.15"/>
+    <rect x="1092" y="191" width="17" height="17" rx="2" fill="#0f6f5c" opacity="0.25"/>
+    <rect x="1111" y="191" width="17" height="17" rx="2" fill="#0f6f5c" opacity="0.6"/>
+    <rect x="1130" y="191" width="17" height="17" rx="2" fill="#0f6f5c" opacity="0.8"/>
+    <rect x="1149" y="191" width="17" height="17" rx="2" fill="#0f6f5c" opacity="0.6"/>
+    <rect x="1168" y="191" width="17" height="17" rx="2" fill="#0f6f5c" opacity="0.25"/>
+    <rect x="1187" y="191" width="17" height="17" rx="2" fill="#0f6f5c" opacity="0.1"/>
+    <rect x="1092" y="210" width="17" height="17" rx="2" fill="#0f6f5c" opacity="0.15"/>
+    <rect x="1111" y="210" width="17" height="17" rx="2" fill="#0f6f5c" opacity="0.3"/>
+    <rect x="1130" y="210" width="17" height="17" rx="2" fill="#0f6f5c" opacity="0.4"/>
+    <rect x="1149" y="210" width="17" height="17" rx="2" fill="#0f6f5c" opacity="0.3"/>
+    <rect x="1168" y="210" width="17" height="17" rx="2" fill="#0f6f5c" opacity="0.15"/>
+    <rect x="1187" y="210" width="17" height="17" rx="2" fill="#0f6f5c" opacity="0.05"/>
+    <rect x="1092" y="229" width="17" height="17" rx="2" fill="#0f6f5c" opacity="0.05"/>
+    <rect x="1111" y="229" width="17" height="17" rx="2" fill="#0f6f5c" opacity="0.1"/>
+    <rect x="1130" y="229" width="17" height="17" rx="2" fill="#0f6f5c" opacity="0.15"/>
+    <rect x="1149" y="229" width="17" height="17" rx="2" fill="#0f6f5c" opacity="0.1"/>
+    <rect x="1168" y="229" width="17" height="17" rx="2" fill="#0f6f5c" opacity="0.05"/>
+    <rect x="1187" y="229" width="17" height="17" rx="2" fill="#0f6f5c" opacity="0.05"/>
+    <animate attributeName="opacity" dur="19.2s" repeatCount="indefinite" calcMode="discrete"
+             keyTimes="0;0.21875;0.46875;0.71875;0.96875;1" values="0.3;0.55;0.8;1;0.3;0.3"/>
+  </g>
+  <text x="1148" y="270" class="r-pie2" text-anchor="middle">mapa del canal</text>
+  <line x1="1220" y1="192" x2="1252" y2="192" stroke="#5f605a" stroke-width="3"/>
+  <polygon points="1250,185 1264,192 1250,199" fill="#5f605a"/>
+  <text x="1242" y="176" class="r-pie2" text-anchor="middle">media</text>
+  <line x1="1280" y1="249" x2="1584" y2="249" stroke="#dddcd3" stroke-width="2"/>
+  <rect x="1290" y="231" width="56" height="18" rx="3" fill="#0f6f5c" opacity="0.16"/>
+  <rect x="1290" y="231" width="56" height="18" rx="3" fill="#0f6f5c"><animate attributeName="opacity" dur="19.2s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.21875;0.46875;0.71875;0.96875;1" values="1;0;0;0;1;1"/></rect>
+  <text x="1318" y="270" class="r-eje" text-anchor="middle">1</text>
+  <rect x="1366" y="192" width="56" height="57" rx="3" fill="#0f6f5c" opacity="0.16"/>
+  <rect x="1366" y="192" width="56" height="57" rx="3" fill="#0f6f5c"><animate attributeName="opacity" dur="19.2s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.21875;0.46875;0.71875;0.96875;1" values="0;1;0;0;0;0"/></rect>
+  <text x="1394" y="270" class="r-eje" text-anchor="middle">16</text>
+  <rect x="1442" y="168" width="56" height="81" rx="3" fill="#0f6f5c" opacity="0.16"/>
+  <rect x="1442" y="168" width="56" height="81" rx="3" fill="#0f6f5c"><animate attributeName="opacity" dur="19.2s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.21875;0.46875;0.71875;0.96875;1" values="0;0;1;0;0;0"/></rect>
+  <text x="1470" y="270" class="r-eje" text-anchor="middle">64</text>
+  <rect x="1518" y="139" width="56" height="110" rx="3" fill="#0f6f5c" opacity="0.16"/>
+  <rect x="1518" y="139" width="56" height="110" rx="3" fill="#0f6f5c"><animate attributeName="opacity" dur="19.2s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.21875;0.46875;0.71875;0.96875;1" values="0;0;0;1;0;0"/></rect>
+  <text x="1546" y="270" class="r-eje" text-anchor="middle">256</text>
 </g>
 
 <!-- ============ 3. el gradiente vuelve, y vuelta a empezar ============ -->
@@ -403,9 +574,9 @@ x-shape[kind="arrow-left"] { clip-path: polygon(100% 30%, 40% 30%, 40% 0, 0 50%,
 <div class="pie-idea fragment" data-fragment-index="4">
 <p class="lema-idea">La imagen que queda al final es la que más activa ese canal.</p>
 <p class="nota">Sirve para ver qué detecta la unidad.</p>
-<p class="nota">Canal 40 de layer2, ResNet-18; los pesos no se tocan en ningún momento.</p>
+<p class="nota">El ejemplo es el canal 40 de layer2, ResNet-18; vale igual para cualquier otra unidad. Los pesos no se tocan en ningún momento.</p>
 </div>
-<aside>[AL LLEGAR · título y subtítulo] La red ya está entrenada: estos pesos son los de los autores de Pl@ntNet y no los tocamos en ningún momento. Lo que optimizamos no es la red, es la imagen de entrada. — [CLIC 1 · la imagen y la red] Partimos de una imagen completamente aleatoria, ruido puro, y la metemos por la entrada. La red la recorre entera. — [CLIC 2 · la medida] Y aquí está lo importante: no miramos la salida. Nos paramos en una capa concreta, layer2, y medimos cuánto se activa un canal concreto, el 40. Ese número es el objetivo que queremos maximizar. — [CLIC 3 · la vuelta] ¿Y cómo lo subimos? Con el gradiente. Derivamos esa activación respecto a los píxeles, y eso nos dice en qué dirección mover cada uno para que el número suba. No vamos probando imágenes: la dirección se calcula. Cambiamos los píxeles y volvemos a empezar. Cada vuelta del ciclo es un paso, y damos 256. — [CLIC 4 · el pie] Al final queda esta imagen: la que más activa ese canal. Y por eso nos sirve para ver qué detecta esa unidad. — [SI VAS JUSTO DE TIEMPO] quita «La red la recorre entera». — [SI TE PREGUNTAN] «sin regularizar» esa imagen es ruido ininteligible que activa aún más: lo vemos en la siguiente.</aside>
+<aside>[AL LLEGAR · título y subtítulo] La red ya está entrenada: estos pesos son los de los autores de Pl@ntNet y no los tocamos en ningún momento. Lo que optimizamos no es la red, es la imagen de entrada. — [CLIC 1 · la imagen y la red] Partimos de una imagen completamente aleatoria, ruido puro, y la metemos por la entrada. La red la recorre entera. — [CLIC 2 · la medida] Y aquí está lo importante: no miramos la salida. Nos paramos en una capa, por ejemplo layer2, y en uno de sus canales, el 40, aunque valdría cualquier otro. Ese canal responde con un mapa, y la media de ese mapa es un número: ese número es el que queremos maximizar. — [CLIC 3 · la vuelta] ¿Y cómo lo subimos? Con el gradiente. Derivamos esa activación respecto a los píxeles, y eso nos dice en qué dirección mover cada uno para que el número suba. No vamos probando imágenes: la dirección se calcula. Cambiamos los píxeles y volvemos a empezar. Cada vuelta del ciclo es un paso, y damos 256. — [CLIC 4 · el pie] Al final queda esta imagen: la que más activa ese canal. Y por eso nos sirve para ver qué detecta esa unidad. — [SI VAS JUSTO DE TIEMPO] quita «La red la recorre entera». — [SI TE PREGUNTAN] «sin regularizar» esa imagen es ruido ininteligible que activa aún más: lo vemos en la siguiente.</aside>
 </section>
 <section id="objetivos" class="gris" data-transition="fade">
 <div class="cabecera">
@@ -460,46 +631,37 @@ x-shape[kind="arrow-left"] { clip-path: polygon(100% 30%, 40% 30%, 40% 0, 0 50%,
 <div class="columnas">
 <div class="col ref fragment" data-fragment-index="1">
 <h3>Con todo</h3>
-<div class="par-img">
-<figure><img src="img/canal.png" alt="Canal 181 de layer3 con toda la regularización"><figcaption>completa</figcaption></figure>
-<figure><img class="det" src="img/canal_detalle.png" alt="Detalle ampliado: Canal 181 de layer3 con toda la regularización"><figcaption>detalle ×2</figcaption></figure>
-</div>
+<figure><img src="img/canal.png" alt="Canal 181 de layer3 con toda la regularización"><span class="lupa" style="background-image:url(img/canal.png)"></span></figure>
 <div class="metricas">
 <p class="m">activación</p><p class="v">+5,01</p><p class="d ">—</p>
 <p class="m">aspereza</p><p class="v">0,160</p><p class="d ">—</p>
 </div>
-<p class="veredicto">La referencia. Lleva los dos puestos.</p>
+<p class="veredicto">La referencia: los dos puestos.</p>
 </div>
 <div class="col fragment" data-fragment-index="2">
 <h3>Sin robustez</h3>
-<div class="par-img">
-<figure><img src="img/sin_robustez.png" alt="Canal 181 de layer3 sin robustez a transformaciones"><figcaption>completa</figcaption></figure>
-<figure><img class="det" src="img/sin_robustez_detalle.png" alt="Detalle ampliado: Canal 181 de layer3 sin robustez a transformaciones"><figcaption>detalle ×2</figcaption></figure>
-</div>
+<figure><img src="img/sin_robustez.png" alt="Canal 181 de layer3 sin robustez a transformaciones"><span class="lupa" style="background-image:url(img/sin_robustez.png)"></span></figure>
 <div class="metricas">
 <p class="m">activación</p><p class="v">+6,98</p><p class="d bueno">▲ +39 %</p>
 <p class="m">aspereza</p><p class="v">0,241</p><p class="d malo">▲ +51 %</p>
 </div>
-<p class="veredicto">Sube la puntuación y empeora la imagen. Se gana por un lado y se pierde por el otro.</p>
+<p class="veredicto">Más activación y peor imagen.</p>
 </div>
 <div class="col fragment" data-fragment-index="3">
 <h3>Sin Fourier <span class="propio">resultado propio</span></h3>
-<div class="par-img">
-<figure><img src="img/sin_fourier.png" alt="Canal 181 de layer3 optimizado directamente sobre los píxeles"><figcaption>completa</figcaption></figure>
-<figure><img class="det" src="img/sin_fourier_detalle.png" alt="Detalle ampliado: Canal 181 de layer3 optimizado directamente sobre los píxeles"><figcaption>detalle ×2</figcaption></figure>
-</div>
+<figure><img src="img/sin_fourier.png" alt="Canal 181 de layer3 optimizado directamente sobre los píxeles"><span class="lupa" style="background-image:url(img/sin_fourier.png)"></span></figure>
 <div class="metricas">
 <p class="m">activación</p><p class="v">+4,57</p><p class="d malo">▼ −9 %</p>
 <p class="m">aspereza</p><p class="v">0,207</p><p class="d malo">▲ +29 %</p>
 </div>
-<p class="veredicto">Baja la puntuación y empeora la imagen. Aquí no se gana por ningún lado.</p>
+<p class="veredicto">Menos activación y peor imagen.</p>
 </div>
 </div>
 <div class="fragment" data-fragment-index="4">
-<p class="cierre-reg">La robustez cuesta puntuación a cambio de una imagen legible. Fourier no cuesta nada: sin él empeoran las dos.</p>
-<p class="nota">Canal 181 de la última convolución de la etapa 3; 256 pasos, semilla 42, en CPU. La variación es respecto a la columna de la izquierda.</p>
+<p class="cierre-reg">Quitar la robustez sube la activación un 39 %. Quitar Fourier la baja un 9 %. Los dos se quedan puestos.</p>
+<p class="nota">Lupa ×2, por el mismo sitio en las tres. Canal 181 de la etapa 3; 256 pasos, semilla 42, en CPU. Variación respecto a «Con todo».</p>
 </div>
-<aside>[AL LLEGAR · título] El optimizador busca el número más alto. Si lo dejamos suelto lo encuentra, y lo que sale es una imagen que no se entiende. Así que le ponemos dos estorbos. Aquí medimos cuánto cuesta cada uno. — [CLIC 1 · con todo] Esta es la referencia, con los dos puestos. A la derecha de cada columna, el mismo trozo ampliado. — [CLIC 2 · sin robustez] Quitamos la robustez. La puntuación sube un treinta y nueve por ciento, pero la aspereza sube un cincuenta y uno. Mirad el detalle: el mismo motivo, cubierto de grano. La robustez zarandea la imagen antes de meterla en la red, así que prohíbe los patrones que solo funcionan clavados en su sitio. Por eso cuesta puntuación. — [CLIC 3 · sin Fourier] Quitamos Fourier. Aquí baja la puntuación y encima empeora la imagen. Y es que Fourier no prohíbe nada: solo cambia las coordenadas sobre las que se busca. Por eso no cuesta nada, y sin él sale peor todo. Esto no está en el artículo. — [CLIC 4 · el cierre] O sea que de los dos estorbos, solo uno lo es de verdad. La robustez se paga; Fourier sale gratis. — [SI PREGUNTAN POR QUÉ] el escalado por uno partido de efe reparte el paso del gradiente entre escalas; sin él el optimizador gasta el presupuesto en detalle fino que ni siquiera compra activación. — [SI PREGUNTAN SI VALE PARA TODAS LAS UNIDADES] no: está medido sobre una sola, el canal 181, y así se dice en el informe.</aside>
+<aside>[AL LLEGAR · título] El optimizador busca el número más alto. Si lo dejamos suelto lo encuentra, y lo que sale es una imagen que no se entiende. Así que le ponemos dos estorbos. Aquí medimos cuánto cuesta cada uno. — [CLIC 1 · con todo] Esta es la referencia, con los dos puestos. La lupa amplía al doble y va por el mismo sitio en las tres columnas a la vez, así que siempre estáis comparando el mismo trozo; y como no para, se ve que lo que sale no es cosa de un recorte elegido a dedo. — [CLIC 2 · sin robustez] Quitamos la robustez. La activación sube un treinta y nueve por ciento, pero la aspereza sube un cincuenta y uno. Mirad la lupa: el mismo motivo, cubierto de grano. La robustez zarandea la imagen antes de meterla en la red, así que prohíbe los patrones que solo funcionan clavados en su sitio. Por eso cuesta puntuación. — [CLIC 3 · sin Fourier] Quitamos Fourier. Aquí baja la activación y encima empeora la imagen. Y es que Fourier no prohíbe nada: solo cambia las coordenadas sobre las que se busca. Por eso no cuesta nada, y sin él sale peor todo. Esto no está en el artículo. — [CLIC 4 · el cierre] Resumiendo: quitar la robustez sube la activación un treinta y nueve por ciento, quitar Fourier la baja un nueve. Los dos se quedan puestos, pero solo uno de los dos nos cuesta algo. — [SI PREGUNTAN POR QUÉ] el escalado por uno partido de efe reparte el paso del gradiente entre escalas; sin él el optimizador gasta el presupuesto en detalle fino que ni siquiera compra activación. — [SI PREGUNTAN SI VALE PARA TODAS LAS UNIDADES] no: está medido sobre una sola, el canal 181, y así se dice en el informe.</aside>
 </section>
 <section id="transformaciones" data-transition="fade">
 <div class="cabecera">
@@ -576,9 +738,12 @@ x-shape[kind="arrow-left"] { clip-path: polygon(100% 30%, 40% 30%, 40% 0, 0 50%,
 </div>
 <div class="app">
 <div class="capturas">
+<!-- app_neurona_limpia.png es la captura sin el marcador ni el recuadro que traia
+     quemados: el paso 4 los dibuja encima y los mueve. El original sin tocar sigue
+     siendo img/app_neurona.png. -->
 <div class="lente">
 <img class="entra" style="--i:1;width:980px;height:341px" src="img/app_red.png" alt="Captura de la aplicación: diagrama 3D de la red por etapas con los mapas de activación de la foto y el top-5 de especies">
-<img class="entra" style="--i:2;width:980px;height:299px" src="img/app_neurona.png" alt="Captura de la aplicación: modo neurona, mapa de 28 por 28 del canal 40 de layer2 y su campo receptivo sobre la foto">
+<img class="entra" style="--i:2;width:980px;height:299px" src="img/app_neurona_limpia.png" alt="Captura de la aplicación: modo neurona, con el mapa de 28 por 28 del canal 40 de layer2 a la izquierda y la foto a la derecha; encima se dibuja el recorrido del ratón y el campo receptivo que le corresponde">
 </div>
 <div class="focos">
 <div class="velo fragment" data-fragment-index="1" style="clip-path: path(evenodd, 'M0 0H980V660H0Z M264 101H715V187H264Z')"></div>
@@ -588,9 +753,20 @@ x-shape[kind="arrow-left"] { clip-path: polygon(100% 30%, 40% 30%, 40% 0, 0 50%,
 <div class="velo fragment" data-fragment-index="3" style="clip-path: path(evenodd, 'M0 0H980V660H0Z M26 122H650V305H26Z M704 74H967V310H704Z')"></div>
 <div class="foco fragment" data-fragment-index="3" style="left:26px;top:122px;width:624px;height:183px"><b style="left:calc(100% + 6px);top:-4px">3</b></div>
 <div class="foco fragment" data-fragment-index="3" style="left:704px;top:74px;width:263px;height:236px"></div>
-<div class="velo fragment" data-fragment-index="4" style="clip-path: path(evenodd, 'M0 0H980V660H0Z M112 128H563V579H112Z M574 178H869V473H574Z')"></div>
+<div class="velo fragment" data-fragment-index="4" style="clip-path: path(evenodd, 'M0 0H980V660H0Z M112 128H563V579H112Z M574 142H869V473H574Z')"></div>
 <div class="foco fragment" data-fragment-index="4" style="left:112px;top:128px;width:451px;height:451px"><b style="left:-36px;top:-4px">4</b></div>
-<div class="foco fragment" data-fragment-index="4" style="left:574px;top:178px;width:295px;height:295px"></div>
+<div class="foco fragment" data-fragment-index="4" style="left:574px;top:142px;width:295px;height:331px"></div>
+<div class="anim celda-viva fragment" data-fragment-index="4"></div>
+<svg class="anim puntero fragment" data-fragment-index="4" viewBox="0 0 26 34" aria-hidden="true"><path d="M3 2 L3 26 L9.5 20.5 L13.5 30 L17.5 28.2 L13.6 19 L22 18.4 Z" fill="#fbfbf9" stroke="#1b1c19" stroke-width="2" stroke-linejoin="round"/></svg>
+<div class="anim rotulo-pos fragment" data-fragment-index="4">
+<span style="animation-name:etiqueta-0">Fila 6, columna 6</span>
+<span style="animation-name:etiqueta-1">Fila 9, columna 12</span>
+<span style="animation-name:etiqueta-2">Fila 14, columna 14</span>
+<span style="animation-name:etiqueta-3">Fila 16, columna 20</span>
+<span style="animation-name:etiqueta-4">Fila 21, columna 17</span>
+<span style="animation-name:etiqueta-5">Fila 20, columna 24</span>
+</div>
+<div class="anim ventana fragment" data-fragment-index="4"><div class="sombra"></div><div class="rf"></div></div>
 <p class="rotulo-pantalla" style="top:12px">vista de la red</p>
 <p class="rotulo-pantalla" style="top:373px">vista de neurona</p>
 </div>
@@ -602,7 +778,7 @@ x-shape[kind="arrow-left"] { clip-path: polygon(100% 30%, 40% 30%, 40% 0, 0 50%,
 <div class="punto fragment" data-fragment-index="4"><p class="n-punto">4</p><div class="cuerpo"><h3>Campo receptivo</h3><p class="nota">Qué parte de la foto ve cada neurona</p></div></div>
 </div>
 </div>
-<aside>[AL LLEGAR · título y las dos capturas] Con todo esto montamos una herramienta para inspeccionar la red desde el navegador. Se sube una foto y se recorre la red con ella. Son dos pantallas: la vista de la red, arriba, y la de neurona, abajo. — [CLIC 1 · se acerca al selector] Primero se elige el modelo: ResNet-18, 50 o 152, y dentro de cada uno, cualquier bloque. — [CLIC 2 · se acerca a las pestañas] Después el objetivo: canal, neurona, capa entera o varios canales a la vez. — [CLIC 3 · se aleja a la vista completa] Y aquí está la foto dentro de la red. Cada pila es una etapa, y lo que se ve son los mapas de activación reales de esa foto: dónde se enciende la red en cada sitio. A la derecha, las cinco especies más probables. — [CLIC 4 · se acerca a la vista de neurona] En modo neurona bajamos a una sola posición del mapa, aquí el canal 40 de layer2. La miniatura es su campo receptivo: los noventa y nueve por noventa y nueve píxeles de la foto que esa neurona llega a ver. Esto dice dónde mira la red; el patrón optimizado decía qué busca. — [SI VAS JUSTO DE TIEMPO] quita «Son dos pantallas: la vista de la red, arriba, y la de neurona, abajo». — [SI PREGUNTAN SI LA APLICACIÓN ENTRENA] no: solo carga un checkpoint y responde. El módulo de la aplicación no importa nada del de entrenamiento, es una regla del proyecto. — [SI PREGUNTAN DE DÓNDE SALE EL 99×99] es el campo receptivo de esa capa calculado sobre una entrada de 224 píxeles.</aside>
+<aside>[AL LLEGAR · título y las dos capturas] Con todo esto montamos una herramienta para inspeccionar la red desde el navegador. Se sube una foto y se recorre la red con ella. Son dos pantallas: la vista de la red, arriba, y la de neurona, abajo. — [CLIC 1 · se acerca al selector] Primero se elige el modelo: ResNet-18, 50 o 152, y dentro de cada uno, cualquier bloque. — [CLIC 2 · se acerca a las pestañas] Después el objetivo: canal, neurona, capa entera o varios canales a la vez. — [CLIC 3 · se aleja a la vista completa] Y aquí está la foto dentro de la red. Cada pila es una etapa, y lo que se ve son los mapas de activación reales de esa foto: dónde se enciende la red en cada sitio. A la derecha, las cinco especies más probables. — [CLIC 4 · se acerca a la vista de neurona] En modo neurona bajamos a una sola posición del mapa, aquí el canal 40 de layer2. Lo que se mueve es el ratón: al pasarlo por encima del mapa, el recuadro de la derecha salta a la parte de la foto que esa posición llega a ver. Son noventa y nueve por noventa y nueve píxeles de los doscientos veinticuatro de la foto. Si el ratón baja, el recuadro baja; si va a la derecha, el recuadro va a la derecha. Esto dice dónde mira la red; el patrón optimizado decía qué busca. — [SI VAS JUSTO DE TIEMPO] quita «Son dos pantallas: la vista de la red, arriba, y la de neurona, abajo». — [SI PREGUNTAN SI LA APLICACIÓN ENTRENA] no: solo carga un checkpoint y responde. El módulo de la aplicación no importa nada del de entrenamiento, es una regla del proyecto. — [SI PREGUNTAN DE DÓNDE SALE EL 99×99] es el campo receptivo de esa capa calculado sobre una entrada de 224 píxeles.</aside>
 </section>
 <section id="app-optimizacion" data-transition="fade">
 <div class="cabecera">
