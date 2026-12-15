@@ -1,0 +1,80 @@
+{
+ "foto": "foto.png",
+ "unidades": [
+  {
+   "capa": "layer2.1.conv2",
+   "canal": 109,
+   "clave": "layer2_1_conv2-109",
+   "activacion": 0.496
+  },
+  {
+   "capa": "layer2.1.conv2",
+   "canal": 74,
+   "clave": "layer2_1_conv2-74",
+   "activacion": 0.199
+  },
+  {
+   "capa": "layer2.1.conv2",
+   "canal": 111,
+   "clave": "layer2_1_conv2-111",
+   "activacion": 0.134
+  },
+  {
+   "capa": "layer3.1.conv2",
+   "canal": 181,
+   "clave": "layer3_1_conv2-181",
+   "activacion": 1.007
+  },
+  {
+   "capa": "layer3.1.conv2",
+   "canal": 159,
+   "clave": "layer3_1_conv2-159",
+   "activacion": 0.414
+  },
+  {
+   "capa": "layer3.1.conv2",
+   "canal": 53,
+   "clave": "layer3_1_conv2-53",
+   "activacion": 0.41
+  },
+  {
+   "capa": "layer4.1.conv2",
+   "canal": 312,
+   "clave": "layer4_1_conv2-312",
+   "activacion": 0.354
+  },
+  {
+   "capa": "layer4.1.conv2",
+   "canal": 385,
+   "clave": "layer4_1_conv2-385",
+   "activacion": 0.322
+  }
+ ],
+ "top5": [
+  [
+   248,
+   0.6057,
+   "Lactuca serriola L."
+  ],
+  [
+   898,
+   0.1954,
+   "Lactuca virosa Habl."
+  ],
+  [
+   0,
+   0.1466,
+   "Lactuca virosa L."
+  ],
+  [
+   39,
+   0.0119,
+   "Cirsium monspessulanum (L.) Hill"
+  ],
+  [
+   365,
+   0.0113,
+   "Cirsium heterophyllum (L.) Hill"
+  ]
+ ]
+}

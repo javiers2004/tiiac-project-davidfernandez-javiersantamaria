@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feature Visualization en Pl@ntNet-300K</title>
+<meta name="description" content="Replicacion de Feature Visualization (Olah, Mordvintsev y Schubert, 2017) sobre ResNet preentrenados en Pl@ntNet-300K. Demo estatica con imagenes precalculadas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&amp;family=Source+Code+Pro:wght@400;600&amp;display=swap">
+<style>
+:root {
+  --tinta: #1b1c19; --suave: #5f605a; --claro: #fbfbf9; --claro2: #f1f1ec;
+  --linea: #dddcd3; --oscuro: #141513; --texto-osc: #edefe9; --suave-osc: #b9beb3;
+  --verde: #0f6f5c; --verde-claro: #3ebd9d; --naranja: #e8762c;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--claro); color: var(--tinta);
+       font: 18px/1.6 'Source Sans 3', Arial, sans-serif; }
+.caja { max-width: 1060px; margin: 0 auto; padding: 0 28px; }
+code, .mono { font-family: 'Source Code Pro', 'Courier New', monospace; }
+
+header { background: var(--oscuro); color: var(--texto-osc); padding: 72px 0 64px; }
+header .etiqueta { margin: 0 0 14px; font-family: 'Source Code Pro', monospace;
+                   font-size: 15px; letter-spacing: .14em; color: var(--verde-claro); }
+header h1 { margin: 0 0 18px; font-size: 52px; line-height: 1.08; font-weight: 700; }
+header p { margin: 0 0 14px; max-width: 46em; color: var(--suave-osc); font-size: 20px; }
+header .autores { color: var(--texto-osc); }
+.enlaces { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+.enlaces a { display: inline-block; padding: 11px 20px; border-radius: 7px;
+             text-decoration: none; font-weight: 600; font-size: 17px; }
+.enlaces a.principal { background: var(--verde); color: #fff; }
+.enlaces a.secundario { border: 1px solid #3a3f39; color: var(--texto-osc); }
+.enlaces a:hover { filter: brightness(1.12); }
+
+section { padding: 60px 0; border-bottom: 1px solid var(--linea); }
+section h2 { margin: 0 0 10px; font-size: 34px; line-height: 1.15; }
+section .sub { margin: 0 0 32px; color: var(--suave); max-width: 52em; }
+.aviso { margin: 0; padding: 18px 22px; border-left: 4px solid var(--naranja);
+         background: var(--claro2); border-radius: 0 7px 7px 0; }
+
+.pasos { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+         gap: 28px; margin: 0; padding: 0; list-style: none; counter-reset: p; }
+.pasos li { counter-increment: p; }
+.pasos li::before { content: counter(p); display: grid; place-items: center;
+                    width: 38px; height: 38px; margin-bottom: 12px; border-radius: 19px;
+                    background: var(--verde); color: #fff; font-weight: 700; }
+.pasos b { display: block; margin-bottom: 4px; }
+.pasos span { color: var(--suave); }
+
+.mandos { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 26px; }
+.mandos button { font: inherit; font-size: 16px; padding: 9px 16px; cursor: pointer;
+                 border: 1px solid var(--linea); border-radius: 7px; background: var(--claro);
+                 color: var(--tinta); text-align: left; }
+.mandos button:hover { border-color: var(--verde); }
+.mandos button[aria-pressed=true] { background: #e3efeb; border-color: var(--verde);
+                                    color: var(--verde); font-weight: 600; }
+.unidad { display: flex; flex-direction: column; line-height: 1.25; }
+.unidad span { font-size: 14px; color: var(--suave); }
+.unidad[aria-pressed=true] span { color: var(--verde); }
+
+.trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.trio figure { margin: 0; }
+.trio img { width: 100%; aspect-ratio: 1; border-radius: 8px; display: block;
+            background: var(--claro2); }
+.trio figcaption { margin-top: 10px; font-size: 16px; color: var(--suave); }
+.trio figcaption b { display: block; color: var(--tinta); font-size: 17px; }
+
+.ficha { margin-top: 24px; padding: 16px 20px; background: var(--claro2);
+         border-radius: 8px; font-family: 'Source Code Pro', monospace; font-size: 16px; }
+
+.dos { display: grid; grid-template-columns: 300px 1fr; gap: 36px; align-items: start; }
+.dos img { width: 300px; height: 300px; border-radius: 8px; display: block; background: var(--claro2); }
+.cifras { display: grid; grid-template-columns: max-content max-content;
+          justify-content: start; gap: 4px 28px;
+          font-family: 'Source Code Pro', monospace; font-size: 18px; margin: 0 0 16px; }
+.cifras span:nth-child(odd) { color: var(--suave); }
+.veredicto { margin: 0; font-size: 20px; font-weight: 600; }
+
+input[type=range] { width: 100%; max-width: 420px; accent-color: var(--verde); }
+.escala { display: flex; justify-content: space-between; max-width: 420px;
+          font-family: 'Source Code Pro', monospace; font-size: 14px; color: var(--suave); }
+
+video { width: 100%; border-radius: 10px; display: block; background: #000; }
+
+pre { background: var(--oscuro); color: var(--texto-osc); padding: 22px 24px;
+      border-radius: 9px; overflow-x: auto; font-size: 16px; line-height: 1.7; }
+pre .c { color: #8a9186; }
+
+table { border-collapse: collapse; width: 100%; font-size: 17px; }
+th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--linea); }
+th { font-size: 15px; letter-spacing: .04em; text-transform: uppercase; color: var(--suave); }
+td.num { font-family: 'Source Code Pro', monospace; }
+
+footer { padding: 46px 0 70px; color: var(--suave); font-size: 16px; }
+footer a { color: var(--verde); }
+@media (max-width: 760px) {
+  header h1 { font-size: 36px; }
+  .trio { grid-template-columns: 1fr; }
+  .dos { grid-template-columns: 1fr; }
+  .dos img { width: 100%; height: auto; aspect-ratio: 1; }
+}
+</style>
+</head>
+<body>
+
+<header>
+<div class="caja">
+<p class="etiqueta">FEATURE VISUALIZATION · PL@NTNET-300K</p>
+<h1>Qué mira cada neurona de una red que reconoce plantas</h1>
+<p>Replicación de <i>Feature Visualization</i> (Olah, Mordvintsev y Schubert, 2017) sobre
+ResNet-18, 50 y 152 preentrenados en Pl@ntNet-300K, 1081 especies. Los pesos van
+congelados en todo el proyecto: lo que se optimiza es la imagen de entrada.</p>
+<p class="autores">David Fernández y Javier Santamaría</p>
+<div class="enlaces">
+<a class="principal" href="presentacion/">Ver la presentación</a>
+<a class="secundario" href="informe-tecnico-v3.pdf">Informe técnico (PDF)</a>
+<a class="secundario" href="https://github.com/javiers2004/tiiac-project-davidfernandez-javiersantamaria">Código en GitHub</a>
+</div>
+</div>
+</header>
+
+<section>
+<div class="caja">
+<p class="aviso"><b>Esto es una página estática.</b> GitHub Pages no puede ejecutar PyTorch,
+así que todo lo que hay aquí está <b>precalculado con el código del repositorio</b>: mismas
+capas, mismos 256 pasos, misma semilla. La aplicación de verdad, que optimiza en vivo, sale
+en el vídeo de más abajo y se ejecuta en local con dos órdenes.</p>
+</div>
+</section>
+
+<section>
+<div class="caja">
+<h2>Cómo funciona</h2>
+<p class="sub">No se entrena nada. Se congela la red y se usa el gradiente de la activación
+<b>respecto a los píxeles de la imagen</b>, no respecto a los pesos.</p>
+<ol class="pasos">
+<li><b>Se elige una unidad</b><span>Un canal, una neurona concreta, una capa entera o una clase de las 1081.</span></li>
+<li><b>Se parte de ruido</b><span>Una imagen de 224×224 que no es una foto de nada.</span></li>
+<li><b>256 pasos de Adam</b><span>En cada paso la imagen cambia un poco para que esa unidad se active más.</span></li>
+<li><b>Queda el patrón</b><span>Lo que más enciende esa unidad. Suele ser ilegible como foto y muy claro como patrón.</span></li>
+</ol>
+</div>
+</section>
+
+<section>
+<div class="caja">
+<h2>Elige una unidad</h2>
+<p class="sub">Las unidades que más activa esta foto en tres etapas de un ResNet-18.
+Para cada una verás <b>dónde</b> se enciende dentro de la foto y <b>qué</b> patrón la
+enciende al máximo. La predicción de la red para esta foto es <b>Lactuca serriola L. — 60.6 %</b>.</p>
+<div class="mandos" id="unidades"><button class="unidad" data-i="0"><b>layer2</b><span>canal 109</span></button>
+<button class="unidad" data-i="1"><b>layer2</b><span>canal 74</span></button>
+<button class="unidad" data-i="2"><b>layer2</b><span>canal 111</span></button>
+<button class="unidad" data-i="3"><b>layer3</b><span>canal 181</span></button>
+<button class="unidad" data-i="4"><b>layer3</b><span>canal 159</span></button>
+<button class="unidad" data-i="5"><b>layer3</b><span>canal 53</span></button>
+<button class="unidad" data-i="6"><b>layer4</b><span>canal 312</span></button>
+<button class="unidad" data-i="7"><b>layer4</b><span>canal 385</span></button></div>
+<div class="trio">
+<figure><img id="im-foto" src="demo/img/foto.png" alt="La foto de entrada"><figcaption><b>La foto</b>La misma para todas.</figcaption></figure>
+<figure><img id="im-mapa" alt="Mapa de activación del canal sobre la foto"><figcaption><b>Dónde se enciende</b>El mapa del canal, de negro a amarillo.</figcaption></figure>
+<figure><img id="im-patron" alt="Patrón optimizado del canal"><figcaption><b>Qué busca</b>La imagen optimizada desde ruido.</figcaption></figure>
+</div>
+<p class="ficha" id="ficha"></p>
+</div>
+</section>
+
+<section>
+<div class="caja">
+<h2>Qué pasa si quitas los regularizadores</h2>
+<p class="sub">El mismo canal, los mismos 256 pasos y la misma semilla. Lo único que cambia
+es qué se quita. Canal 181 de <code>layer3.1.conv2</code>.</p>
+<div class="mandos" id="ablacion"></div>
+<div class="dos">
+<img id="im-abl" alt="Resultado de la ablación">
+<div>
+<p class="cifras"><span>activación</span><span id="abl-act" class="mono"></span><span>aspereza</span><span id="abl-asp" class="mono"></span></p>
+<p class="veredicto" id="abl-ver"></p>
+<p class="sub" style="margin-top:18px" id="abl-exp"></p>
+</div>
+</div>
+<table style="margin-top:36px">
+<tr><th>Configuración</th><th>Activación</th><th>Aspereza</th><th></th></tr>
+<tr><td>Con todo</td><td class="num">+5,01</td><td class="num">0,160</td><td>la referencia</td></tr>
+<tr><td>Sin robustez</td><td class="num">+6,98</td><td class="num">0,241</td><td>+39 % de activación, +51 % de aspereza</td></tr>
+<tr><td>Sin Fourier</td><td class="num">+4,57</td><td class="num">0,207</td><td>−9 % de activación, +29 % de aspereza</td></tr>
+<tr><td>Sin nada</td><td class="num">+7,21</td><td class="num">0,329</td><td>la activación más alta, y no se ve nada</td></tr>
+</table>
+<p class="sub" style="margin-top:18px">La <b>aspereza</b> es la variación total: la media de
+|diferencia entre píxeles vecinos|. No es una nota de calidad, mide cuánto detalle fino hay;
+solo tiene sentido comparar entre ejecuciones que llegan al mismo sitio. Las dos técnicas son
+del artículo, que no publica métricas de ninguna: lo que aportamos aquí es medirlas.</p>
+</div>
+</section>
+
+<section>
+<div class="caja">
+<h2>Mueve la atenuación de frecuencias</h2>
+<p class="sub">El exponente del 1/f del preconditioning de Fourier, el mando
+<code>decay_power</code>. Canal 40 de <code>layer2.1.conv2</code>; lo único que cambia entre
+las cuatro imágenes es este número.</p>
+<div class="dos">
+<img id="im-dec" alt="Resultado con esa atenuación">
+<div>
+<p class="cifras"><span>atenuación</span><span id="dec-val" class="mono"></span><span>activación</span><span id="dec-act" class="mono"></span><span>aspereza</span><span id="dec-asp" class="mono"></span></p>
+<input type="range" id="dec" min="0" max="3" step="1" value="2" aria-label="Atenuación de frecuencias">
+<div class="escala"><span>0,00</span><span>0,50</span><span>1,00</span><span>2,00</span></div>
+<p class="veredicto" id="dec-ver" style="margin-top:18px"></p>
+</div>
+</div>
+</div>
+</section>
+
+<section>
+<div class="caja">
+<h2>La aplicación, en vídeo</h2>
+<p class="sub">Tres minutos sobre la interfaz real: el diagrama por etapas, los cuatro
+objetivos, el mapa de activación, los mandos del artículo y dos optimizaciones corriendo
+de verdad en CPU. Sin sonido.</p>
+<video controls preload="none" poster="demo/img/portada-video.jpg" src="presentacion/demo-aplicacion.mp4" style="aspect-ratio:16/9"></video>
+</div>
+</section>
+
+<section>
+<div class="caja">
+<h2>Ejecutarlo en tu máquina</h2>
+<p class="sub">La aplicación sirve una página sin framework desde la biblioteca estándar y
+un checkpoint. En CPU, una optimización de 256 pasos tarda unos 25 segundos.</p>
+<pre><span class="c"># los checkpoints (ResNet-18, 50 y 152)</span>
+python scripts/get_data.py --pesos todos
+
+<span class="c"># la aplicacion, en http://127.0.0.1:8501</span>
+python -m src.app.serve
+
+<span class="c"># o una sola imagen por linea de ordenes</span>
+python -m src.interpretability.feature_viz --capa layer3.1.conv2 --canal 181</pre>
+</div>
+</section>
+
+<footer>
+<div class="caja">
+<p>Trabajo de la asignatura. Los <i>splits</i> son los oficiales de Pl@ntNet-300K y los pesos
+no se entrenan en ningún momento. Todas las cifras de esta página salen de ejecuciones reales
+con <code>configs/feature_viz.yaml</code>, 256 pasos y semilla 42.</p>
+<p><a href="https://github.com/javiers2004/tiiac-project-davidfernandez-javiersantamaria">Código, informe y presentación en GitHub</a></p>
+</div>
+</footer>
+
+<script>
+var UNIDADES = [{"capa": "layer2.1.conv2", "canal": 109, "clave": "layer2_1_conv2-109", "activacion": 0.496}, {"capa": "layer2.1.conv2", "canal": 74, "clave": "layer2_1_conv2-74", "activacion": 0.199}, {"capa": "layer2.1.conv2", "canal": 111, "clave": "layer2_1_conv2-111", "activacion": 0.134}, {"capa": "layer3.1.conv2", "canal": 181, "clave": "layer3_1_conv2-181", "activacion": 1.007}, {"capa": "layer3.1.conv2", "canal": 159, "clave": "layer3_1_conv2-159", "activacion": 0.414}, {"capa": "layer3.1.conv2", "canal": 53, "clave": "layer3_1_conv2-53", "activacion": 0.41}, {"capa": "layer4.1.conv2", "canal": 312, "clave": "layer4_1_conv2-312", "activacion": 0.354}, {"capa": "layer4.1.conv2", "canal": 385, "clave": "layer4_1_conv2-385", "activacion": 0.322}];
+
+// ---- demo 1: las unidades
+var QUE = {"layer2.1.conv2": "texturas y bordes", "layer3.1.conv2": "formas repetidas", "layer4.1.conv2": "partes de planta"};
+var mandos = document.getElementById('unidades');
+function verUnidad(i) {
+  var u = UNIDADES[i];
+  document.getElementById('im-mapa').src = 'demo/img/mapa-' + u.clave + '.png';
+  document.getElementById('im-patron').src = 'demo/img/patron-' + u.clave + '.png';
+  document.getElementById('ficha').textContent =
+    u.capa + ' · canal ' + u.canal + ' · activacion media en la foto ' +
+    u.activacion.toFixed(3) + ' · ' + (QUE[u.capa] || '');
+  [].forEach.call(mandos.children, function (b, k) {
+    b.setAttribute('aria-pressed', k === i ? 'true' : 'false');
+  });
+}
+[].forEach.call(mandos.children, function (b) {
+  b.addEventListener('click', function () { verUnidad(+b.dataset.i); });
+});
+verUnidad(0);
+
+// ---- demo 2: las ablaciones
+var ABL = [
+  {n: 'Con todo', f: 'presentacion/img/canal.png', a: '+5,01', s: '0,160',
+   v: 'La referencia: los dos puestos.',
+   e: 'Robustez y Fourier activados, con los valores de configs/feature_viz.yaml.'},
+  {n: 'Sin robustez', f: 'presentacion/img/sin_robustez.png', a: '+6,98', s: '0,241',
+   v: 'Más activación y peor imagen.',
+   e: 'Sin las transformaciones aleatorias aparece un rayado diagonal fino y tornasoles en los bordes: sube la activación un 39 %, pero esa aspereza de más no es estructura, es ruido de alta frecuencia.'},
+  {n: 'Sin Fourier', f: 'presentacion/img/sin_fourier.png', a: '+4,57', s: '0,207',
+   v: 'Menos activación y peor imagen.',
+   e: 'Optimizando los píxeles directamente en vez del espectro se pierde por los dos lados. Fourier no prohíbe nada: es un cambio de variable que solo reparte el tamaño del paso entre frecuencias.'},
+  {n: 'Sin nada', f: 'presentacion/img/sin_nada.png', a: '+7,21', s: '0,329',
+   v: 'La activación más alta de todas. Y no se ve nada.',
+   e: 'La prueba de que maximizar la activación, a secas, no sirve: este es el mejor número de los cuatro y la peor imagen con diferencia.'}
+];
+var cajaAbl = document.getElementById('ablacion');
+ABL.forEach(function (o, i) {
+  var b = document.createElement('button');
+  b.textContent = o.n;
+  b.addEventListener('click', function () { verAbl(i); });
+  cajaAbl.appendChild(b);
+});
+function verAbl(i) {
+  var o = ABL[i];
+  document.getElementById('im-abl').src = o.f;
+  document.getElementById('im-abl').alt = 'Canal 181 optimizado: ' + o.n;
+  document.getElementById('abl-act').textContent = o.a;
+  document.getElementById('abl-asp').textContent = o.s;
+  document.getElementById('abl-ver').textContent = o.v;
+  document.getElementById('abl-exp').textContent = o.e;
+  [].forEach.call(cajaAbl.children, function (b, k) {
+    b.setAttribute('aria-pressed', k === i ? 'true' : 'false');
+  });
+}
+verAbl(0);
+
+// ---- demo 3: la atenuacion
+var DEC = [
+  {v: '0,00', f: 'presentacion/img/decay_00.png', a: '+0,74', s: '0,083',
+   t: 'Sin preconditioning: la optimización se queda a medias.'},
+  {v: '0,50', f: 'presentacion/img/decay_05.png', a: '+0,90', s: '0,121',
+   t: 'A medio camino.'},
+  {v: '1,00', f: 'presentacion/img/decay_10.png', a: '+1,05', s: '0,190',
+   t: 'El valor por defecto, y el que más activa.'},
+  {v: '2,00', f: 'presentacion/img/decay_20.png', a: '+0,59', s: '0,136',
+   t: 'Demasiada atenuación: se frena tanto lo fino que revienta de color.'}
+];
+var dec = document.getElementById('dec');
+function verDec() {
+  var o = DEC[+dec.value];
+  document.getElementById('im-dec').src = o.f;
+  document.getElementById('im-dec').alt = 'Canal 40 con atenuación ' + o.v;
+  document.getElementById('dec-val').textContent = o.v;
+  document.getElementById('dec-act').textContent = o.a;
+  document.getElementById('dec-asp').textContent = o.s;
+  document.getElementById('dec-ver').textContent = o.t;
+}
+dec.addEventListener('input', verDec);
+verDec();
+</script>
+</body>
+</html>
