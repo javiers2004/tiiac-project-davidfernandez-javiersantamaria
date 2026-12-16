@@ -1,0 +1,62 @@
+cff-version: 1.2.0
+message: "Si usas este trabajo, cítalo así."
+title: "Visualización de características sobre Pl@ntNet-300K"
+abstract: >-
+  Replicación en PyTorch de las técnicas de Feature Visualization
+  (Olah, Mordvintsev y Schubert, 2017) sobre los ResNet-18, 50 y 152
+  preentrenados en Pl@ntNet-300K, con una herramienta web de inspección
+  de neuronas construida sobre ellas.
+type: software
+authors:
+  - family-names: "Santamaría Pascual"
+    given-names: "Javier"
+  - family-names: "Fernández Fernández"
+    given-names: "David"
+repository-code: "https://github.com/javiers2004/tiiac-project-davidfernandez-javiersantamaria"
+url: "https://javiers2004.github.io/tiiac-project-davidfernandez-javiersantamaria/"
+license: MIT
+date-released: "2026-12-16"
+keywords:
+  - interpretabilidad
+  - visualizacion-de-caracteristicas
+  - redes-convolucionales
+  - pytorch
+  - plantnet-300k
+references:
+  - type: article
+    title: "Feature Visualization"
+    authors:
+      - family-names: "Olah"
+        given-names: "Chris"
+      - family-names: "Mordvintsev"
+        given-names: "Alexander"
+      - family-names: "Schubert"
+        given-names: "Ludwig"
+    journal: "Distill"
+    year: 2017
+    doi: "10.23915/distill.00007"
+    url: "https://distill.pub/2017/feature-visualization/"
+  - type: article
+    title: "Pl@ntNet-300K: a plant image dataset with high label ambiguity and a long-tailed distribution"
+    authors:
+      - family-names: "Garcin"
+        given-names: "Camille"
+      - family-names: "Joly"
+        given-names: "Alexis"
+      - family-names: "Bonnet"
+        given-names: "Pierre"
+      - family-names: "Affouard"
+        given-names: "Antoine"
+      - family-names: "Lombardo"
+        given-names: "Jean-Christophe"
+      - family-names: "Chouet"
+        given-names: "Mathias"
+      - family-names: "Servajean"
+        given-names: "Maximilien"
+      - family-names: "Lorieul"
+        given-names: "Titouan"
+      - family-names: "Salmon"
+        given-names: "Joseph"
+    journal: "NeurIPS Datasets and Benchmarks Track"
+    year: 2021
+    url: "https://zenodo.org/records/5645731"
