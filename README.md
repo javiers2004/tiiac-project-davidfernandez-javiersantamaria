@@ -7,6 +7,7 @@ dice qué neuronas activa y te genera el patrón que cada una busca. Las tres
 redes se eligen desde el aplicativo; las cifras de este README y las figuras
 del informe son del ResNet-18.
 
+- **Demo en línea:** [javiers2004.github.io/tiiac-project-davidfernandez-javiersantamaria](https://javiers2004.github.io/tiiac-project-davidfernandez-javiersantamaria/) · sin instalar nada, con el vídeo del recorrido y las [diapositivas](https://javiers2004.github.io/tiiac-project-davidfernandez-javiersantamaria/presentacion/)
 - **Paper:** [distill.pub/2017/feature-visualization](https://distill.pub/2017/feature-visualization/) · DOI [10.23915/distill.00007](https://doi.org/10.23915/distill.00007)
 - **Implementación de referencia:** [tensorflow/lucid](https://github.com/tensorflow/lucid) (TensorFlow; aquí se reimplementa en PyTorch y se contrasta contra ella)
 - **Dataset y pesos:** [Pl@ntNet-300K](https://zenodo.org/records/5645731) · [plantnet/PlantNet-300K](https://github.com/plantnet/PlantNet-300K)
@@ -81,7 +82,9 @@ Licencia del dataset: CC BY 4.0 (ver la ficha de Zenodo).
 
 ## Demostración
 
-Con los pesos descargados, y mejor con los metadatos y unas fotos, que dan los
+Hay una **demo navegable** en <https://javiers2004.github.io/tiiac-project-davidfernandez-javiersantamaria/>: las neuronas con su mapa y su patrón, la ablación de los regularizadores, el barrido de la atenuación de frecuencias y un vídeo del recorrido completo por la aplicación. No hace falta instalar nada.
+
+Para ejecutarla en tu máquina, con los pesos descargados, y mejor con los metadatos y unas fotos, que dan los
 nombres de especie y las muestras:
 
 ```bash
@@ -206,3 +209,11 @@ los pesos están en `.gitignore` y en integración continua no existen.
 ## Uso de IA
 
 Documentado en [`AI_USAGE.md`](AI_USAGE.md), según la guía docente.
+
+## Licencia y cita
+
+El código está bajo licencia MIT (ver [`LICENSE`](LICENSE)). Los pesos y las
+imágenes de Pl@ntNet-300K mantienen la suya, CC BY 4.0.
+
+Para citar este trabajo, GitHub genera la referencia desde
+[`CITATION.cff`](CITATION.cff) con el botón *Cite this repository*.
